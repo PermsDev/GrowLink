@@ -2,7 +2,14 @@ import os
 
 from dotenv import load_dotenv
 from asyncmy import create_pool
-
+from config.settings import(
+    DB_HOST,
+    DB_PORT,
+    DB_USER,
+    DB_PASSWORD,
+    DB_NAME, 
+    MAIN_DB_NAME,
+)
 
 load_dotenv()
 
@@ -16,11 +23,11 @@ async def init_databases():
 
     if grow_pool is None:
         grow_pool = await create_pool(
-            host=os.getenv("DB_HOST"),
-            port=int(os.getenv("DB_PORT")),
-            user=os.getenv("DB_USER"),
-            password=os.getenv("DB_PASSWORD"),
-            db=os.getenv("DB_NAME"),
+            host=DB_HOST,
+            port=DB_PORT,
+            user=DB_USER,
+            password=DB_PASSWORD,
+            db=DB_NAME,
 
             minsize=5,
             maxsize=10,
@@ -31,11 +38,11 @@ async def init_databases():
 
     if main_pool is None:
         main_pool = await create_pool(
-            host=os.getenv("DB_HOST"),
-            port=int(os.getenv("DB_PORT")),
-            user=os.getenv("DB_USER"),
-            password=os.getenv("DB_PASSWORD"),
-            db=os.getenv("MAIN_DB_NAME"),
+            host=DB_HOST,
+            port=DB_PORT,
+            user=DB_USER,
+            password=DB_PASSWORD,
+            db=MAIN_DB_NAME,
 
             minsize=5,
             maxsize=10,

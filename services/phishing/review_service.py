@@ -11,14 +11,7 @@ from views.phishing.phishing_review_view import (
     PhishingReviewView,
 )
 
-
-REVIEW_CHANNEL_ID = int(
-    os.getenv(
-        "PHISHING_REVIEW_CHANNEL_ID",
-        "0",
-    )
-)
-
+from config.settings import PHISHING_REVIEW_CHANNEL_ID
 
 async def send_phishing_review(
     bot: discord.Client,
@@ -31,7 +24,7 @@ async def send_phishing_review(
     channel_id: int,
 ):
 
-    if not REVIEW_CHANNEL_ID:
+    if not PHISHING_REVIEW_CHANNEL_ID:
 
         print(
             "[PHISHING REVIEW] "
@@ -42,7 +35,7 @@ async def send_phishing_review(
         return
 
     channel = bot.get_channel(
-        REVIEW_CHANNEL_ID
+        PHISHING_REVIEW_CHANNEL_ID
     )
 
     if channel is None:
@@ -50,7 +43,7 @@ async def send_phishing_review(
         try:
 
             channel = await bot.fetch_channel(
-                REVIEW_CHANNEL_ID
+                PHISHING_REVIEW_CHANNEL_ID
             )
 
         except Exception as error:

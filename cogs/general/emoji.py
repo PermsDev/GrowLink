@@ -12,8 +12,6 @@ from views.emoji.review.review_view import (
 from config.settings import EMOJI_REVIEW_CHANNEL_ID
 
 
-
-
 class Emoji(commands.Cog):
 
     emoji = app_commands.Group(

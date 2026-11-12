@@ -42,14 +42,9 @@ from views.promote.promote_view import PromoteView
 # ENVIRONMENT
 # ======================
 
-load_dotenv()
-
-TOKEN = os.getenv("DISCORD_TOKEN")
-
-if not TOKEN:
-    raise RuntimeError(
-        "DISCORD_TOKEN tidak ditemukan. Periksa file .env."
-    )
+from config.settings import DISCORD_TOKEN
+if not DISCORD_TOKEN:
+    raise RuntimeError("DISCORD_TOKEN tidak ditemukan. Periksa file .env.")
 
 
 # ======================
@@ -318,6 +313,6 @@ if __name__ == "__main__":
     logger.info("Menjalankan GrowLink...")
 
     bot.run(
-        TOKEN,
+        DISCORD_TOKEN,
         log_level=logging.INFO,
     )

@@ -4,5 +4,19 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-OWNER_ID = int(os.getenv("OWNER_ID", "0"))
-EMOJI_REVIEW_CHANNEL_ID = int(os.getenv("EMOJI_REVIEW_CHANNEL_ID", "0"))
+# MAIN CONFIGURATION
+DISCORD_TOKEN = os.getenv("DISCORD_TOKEN")
+OWNER_ID = int(os.getenv("OWNER_ID", "1013464813940244560"))
+
+# DATABASE CONFIGURATION
+DB_HOST = os.getenv("DB_HOST")
+DB_PORT = int(os.getenv("DB_PORT"))
+DB_USER = os.getenv("DB_USER")
+DB_PASSWORD = os.getenv("DB_PASSWORD")
+
+DB_NAME = os.getenv("DB_NAME")
+MAIN_DB_NAME = os.getenv("MAIN_DB_NAME")
+
+# REVIEW CHANNELS
+EMOJI_REVIEW_CHANNEL_ID = int(os.getenv("EMOJI_REVIEW_CHANNEL_ID", "1570079347434463363"))
+PHISHING_REVIEW_CHANNEL_ID = int(os.getenv("PHISHING_REVIEW_CHANNEL_ID", "1557332703009833021"))
