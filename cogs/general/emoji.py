@@ -5,7 +5,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from views.emoji.emoji_view import EmojiListView
-from views.emoji.review.review_view import (
+from views.emoji.review import (
     EmojiReviewView,
     is_valid_emoji_name,
 )

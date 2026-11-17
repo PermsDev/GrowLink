@@ -33,6 +33,7 @@ from services.phishing.review_restore import restore_phishing_review_views
 
 from utils.moderation.delete_scheduler import delete_checker
 
+from views.emoji.review.review_view import EmojiReviewView
 from views.moderation.timeout_view import RemoveTimeoutButton
 from views.introduction.introduction_view import IntroductionView
 from views.promote.promote_view import PromoteView
@@ -119,6 +120,9 @@ class GrowLink(commands.Bot):
 
             await restore_phishing_review_views(self)
             logger.info("Pemulihan phishing review selesai.")
+            
+            self.add_view(EmojiReviewView(self))
+            logger.info("Emoji review persistent view berhasil didaftarkan.")
 
         except Exception:
             logger.exception("Terjadi kesalahan saat setup GrowLink.")
