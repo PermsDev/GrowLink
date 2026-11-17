@@ -1,11 +1,8 @@
-
 import asyncio
 import logging
-import os
 
 import discord
 from discord.ext import commands
-from dotenv import load_dotenv
 
 from core.loader import load_cogs
 from core.presence import set_bot_presence
@@ -32,6 +29,9 @@ from services.bots.user_sync import (
 from services.phishing.review_restore import restore_phishing_review_views
 
 from utils.moderation.delete_scheduler import delete_checker
+from views.phishing.phishing_database_review_view import (
+    PhishingDatabaseReviewView,
+)
 
 from views.emoji.review.review_view import EmojiReviewView
 from views.moderation.timeout_view import RemoveTimeoutButton
@@ -116,13 +116,10 @@ class GrowLink(commands.Bot):
             self.add_view(PromoteView())
             self.add_dynamic_items(RemoveTimeoutButton)
 
-            logger.info("Persistent views berhasil didaftarkan.")
 
-            await restore_phishing_review_views(self)
-            logger.info("Pemulihan phishing review selesai.")
-            
+            await restore_phishing_review_views(self)     
+            self.add_view(PhishingDatabaseReviewView())       
             self.add_view(EmojiReviewView(self))
-            logger.info("Emoji review persistent view berhasil didaftarkan.")
 
         except Exception:
             logger.exception("Terjadi kesalahan saat setup GrowLink.")

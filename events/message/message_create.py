@@ -1,3 +1,4 @@
+
 import aiohttp
 import discord
 
@@ -7,6 +8,10 @@ from services.phishing.multi_image_detector import (
 
 from services.phishing.review_service import (
     send_phishing_review,
+)
+
+from services.phishing.database_review_service import (
+    send_phishing_database_review,
 )
 
 
@@ -26,9 +31,7 @@ async def handle_message_create(
         for attachment in message.attachments
         if (
             attachment.content_type
-            and attachment.content_type.startswith(
-                "image/"
-            )
+            and attachment.content_type.startswith("image/")
         )
     ]
 
@@ -57,9 +60,7 @@ async def handle_message_create(
 
                         continue
 
-                    image_bytes = (
-                        await response.read()
-                    )
+                    image_bytes = await response.read()
 
                     if image_bytes:
 
@@ -95,10 +96,7 @@ async def handle_message_create(
 
     channel_name = (
         message.channel.name
-        if hasattr(
-            message.channel,
-            "name",
-        )
+        if hasattr(message.channel, "name")
         else "Unknown"
     )
 
@@ -106,8 +104,7 @@ async def handle_message_create(
 
     image_bytes_list = [
         image_bytes
-        for _, image_bytes
-        in images
+        for _, image_bytes in images
     ]
 
     result = await analyze_multi_images(
@@ -122,15 +119,12 @@ async def handle_message_create(
 
     results = result["results"]
 
-    total_images = result[
-        "total_images"
-    ]
+    total_images = result["total_images"]
 
-    phishing_count = result[
-        "phishing_count"
-    ]
+    phishing_count = result["phishing_count"]
 
     if any(detection.is_phishing for detection in results):
+
         print()
         print("=" * 50)
         print("PHISHING IMAGE DETECTION")
@@ -146,6 +140,7 @@ async def handle_message_create(
         print("-" * 50)
 
         for index, detection in enumerate(results, start=1):
+
             print(
                 f"[IMAGE {index}] "
                 f"Similarity: {detection.similarity:.2f}% | "
@@ -159,6 +154,19 @@ async def handle_message_create(
     if status == "review":
 
         await send_phishing_review(
+            bot=bot,
+            message=message,
+            result=result,
+            images=images,
+            guild_name=guild_name,
+            guild_id=guild_id,
+            channel_name=channel_name,
+            channel_id=channel_id,
+        )
+
+    elif status == "phishing":
+
+        await send_phishing_database_review(
             bot=bot,
             message=message,
             result=result,

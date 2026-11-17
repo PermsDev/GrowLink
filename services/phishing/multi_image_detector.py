@@ -1,10 +1,10 @@
+
 from dataclasses import dataclass
 from datetime import timedelta
 
 import discord
 
 from database.growlink.phishing.phishing_image_manager import (
-    add_phishing_image,
     get_active_images,
     get_by_sha256,
 )
@@ -101,8 +101,7 @@ async def analyze_image(
         matched_image_id=best_image_id,
         existing_image_id=None,
         is_phishing=(
-            best_similarity
-            >= PHISHING_THRESHOLD
+            best_similarity >= PHISHING_THRESHOLD
         ),
     )
 
@@ -117,6 +116,7 @@ async def analyze_multi_images(
 
     timeout_success = False
     delete_success = False
+
     review_ids = []
     action_id = None
 
@@ -128,6 +128,7 @@ async def analyze_multi_images(
             "total_images": 0,
             "phishing_count": 0,
             "review_ids": [],
+            "action_id": None,
             "timeout": False,
             "delete": False,
         }
@@ -145,9 +146,7 @@ async def analyze_multi_images(
             phishing_images=phishing_images,
         )
 
-        results.append(
-            result
-        )
+        results.append(result)
 
     total_images = len(results)
 
@@ -171,80 +170,44 @@ async def analyze_multi_images(
 
     if status == "phishing":
 
-        inserted_sha256 = set()
+        if member is not None:
+
+            timeout_success = await timeout_member(
+                member=member,
+                duration=timedelta(days=7),
+                reason="Phishing detected",
+            )
+
+        if message is not None:
+
+            delete_success = await delete_message(
+                message=message,
+                reason="Phishing detected",
+            )
+
+    elif status == "review" and message is not None:
+
+        action_id = await add_review_action(
+            guild_id=guild_id,
+            message_id=message.id,
+            channel_id=message.channel.id,
+            reported_user_id=discord_user_id,
+            reporter_user_id=None,
+            reviewer_user_id=None,
+            action="reported",
+        )
 
         for result in results:
 
-            if result.existing_image_id is not None:
-                continue
-
-            if result.sha256 in inserted_sha256:
-                continue
-
-            await add_phishing_image(
+            review_id = await add_phishing_review(
+                phishing_review_action_id=action_id,
                 sha256=result.sha256,
                 phash=result.phash,
-                discord_user_id=discord_user_id,
-                guild_id=guild_id,
-                source="discord",
+                similarity=result.similarity,
+                matched_image_id=result.matched_image_id,
             )
 
-            inserted_sha256.add(
-                result.sha256
-            )
-
-        if member is not None:
-
-            timeout_success = (
-                await timeout_member(
-                    member=member,
-                    duration=timedelta(
-                        days=7
-                    ),
-                    reason="Phishing detected",
-                )
-            )
-
-        if message is not None:
-
-            delete_success = (
-                await delete_message(
-                    message=message,
-                    reason="Phishing detected",
-                )
-            )
-
-    elif status == "review":
-
-        if message is not None:
-
-            action_id = await add_review_action(
-                guild_id=guild_id,
-                message_id=message.id,
-                channel_id=message.channel.id,
-                reported_user_id=discord_user_id,
-                reporter_user_id=None,
-                reviewer_user_id=None,
-                action="reported",
-            )
-
-            for result in results:
-
-                review_id = (
-                    await add_phishing_review(
-                        phishing_review_action_id=action_id,
-                        sha256=result.sha256,
-                        phash=result.phash,
-                        similarity=result.similarity,
-                        matched_image_id=(
-                            result.matched_image_id
-                        ),
-                    )
-                )
-
-                review_ids.append(
-                    review_id
-                )
+            review_ids.append(review_id)
 
     return {
         "status": status,
