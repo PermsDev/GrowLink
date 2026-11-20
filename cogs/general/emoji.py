@@ -71,9 +71,11 @@ class Emoji(commands.Cog):
             "image/png",
             "image/jpeg",
             "image/gif",
+            "image/webp",
+            "image/avif",
         ):
             await interaction.followup.send(
-                "Only PNG, JPEG, and GIF images are supported.",
+                "Only PNG, JPEG, GIF, WEBP, and AVIF images are supported.",
                 ephemeral=True,
             )
             return
