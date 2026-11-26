@@ -1,14 +1,15 @@
-
 import discord
 
 from database.growlink.emoji_manager import get_emoji
+from views.promote.promote_select import PromoteSelect
 from views.promote.promote_buttons import (
-    PromoteButton,
     PromoteInformationButton,
+    PromoteButton,
 )
 
 
 class PromoteView(discord.ui.LayoutView):
+
     def __init__(self):
         super().__init__(timeout=None)
 
@@ -25,7 +26,27 @@ class PromoteView(discord.ui.LayoutView):
 
         self.add_item(
             discord.ui.ActionRow(
-                PromoteButton(),
-                PromoteInformationButton(),
+                PromoteSelect()
             )
         )
+
+        self.add_item(
+            discord.ui.ActionRow(
+                PromoteInformationButton()
+            )
+        )
+
+
+class PromoteLegacyView(discord.ui.View):
+
+    def __init__(self):
+        super().__init__(timeout=None)
+        self.add_item(PromoteButton())
+
+
+class PromoteViews:
+
+    @staticmethod
+    def register(bot: discord.Client):
+        bot.add_view(PromoteView())
+        bot.add_view(PromoteLegacyView())

@@ -1,6 +1,13 @@
 import discord
 
-from database.growlink.emoji_manager import get_emoji
+from config.constants import FEATURE_PROMOTION
+from database.growlink.feature_manager import get_active_feature_guild_ids
+from views.promote.promotion.view_panel import (
+    create_promotion_view_panel,
+)
+from views.promote.promotion.duration_select import (
+    PromotionDurationSelect
+)
 from views.promote.promotion.review_button import (
     EditPromotionButton,
     SubmitPromotionButton,
@@ -9,27 +16,51 @@ from views.promote.promotion.review_button import (
 
 
 class PromotionReviewView(discord.ui.LayoutView):
+
     def __init__(
         self,
+        promote_type: str,
+        world_name: str,
+        description: str,
+        submitter: discord.abc.User,
+        target_guild_count: int = 0,
+    ):
+        super().__init__(timeout=900)
+
+        self.promote_type = promote_type
+        self.world_name = world_name
+        self.description = description
+        self.submitter = submitter
+        self.target_guild_count = target_guild_count
+        self.review_message = None
+        self.selected_duration = None
+
+        self.build_view()
+
+    @classmethod
+    async def create(
+        cls,
+        promote_type: str,
         world_name: str,
         description: str,
         submitter: discord.abc.User,
     ):
-        super().__init__(timeout=900)
+        guild_ids = await get_active_feature_guild_ids(
+            FEATURE_PROMOTION
+        )
 
-        self.world_name = world_name
-        self.description = description
-        self.submitter = submitter
-        self.review_message = None
-
-        self.build_view()
+        return cls(
+            promote_type=promote_type,
+            world_name=world_name,
+            description=description,
+            submitter=submitter,
+            target_guild_count=len(guild_ids),
+        )
 
     def build_view(self):
         self.clear_items()
 
-        word_count = len(self.description.split())
-
-        if word_count < 2:
+        if len(self.description.split()) < 2:
             self.add_item(
                 discord.ui.TextDisplay(
                     "⚠️ **Description Too Short**\n"
@@ -38,41 +69,23 @@ class PromotionReviewView(discord.ui.LayoutView):
                 )
             )
 
-        container_items = [
-            discord.ui.TextDisplay(
-                f"## {get_emoji('DigiVend')} Review Promotion"
-            ),
-            discord.ui.Separator(visible=True),
-        ]
-
-        if self.world_name and self.world_name.strip():
-            container_items.extend(
-                [
-                    discord.ui.TextDisplay(
-                        f"**{get_emoji('globe')} WORLD AT: **"
-                        f"`{self.world_name.strip().upper()}`"
-                    ),
-                    discord.ui.Separator(visible=True),
-                ]
-            )
-
-        container_items.extend(
-            [
-                discord.ui.TextDisplay(self.description),
-                discord.ui.Separator(visible=True),
-                discord.ui.TextDisplay(
-                    f"-# Submitted by {self.submitter} | "
-                    f"<t:{int(discord.utils.utcnow().timestamp())}:f>"
-                ),
-            ]
-        )
-
         self.add_item(
-            discord.ui.Container(
-                *container_items,
-                accent_colour=discord.Color.green(),
+            create_promotion_view_panel(
+                promote_type=self.promote_type,
+                world_name=self.world_name,
+                description=self.description,
+                submitter=self.submitter,
+                target_guild_count=self.target_guild_count,
+                selected_duration=self.selected_duration,
             )
         )
+
+        if self.promote_type == "buying":
+            self.add_item(
+                discord.ui.ActionRow(
+                    PromotionDurationSelect(self)
+                )
+            )
 
         self.add_item(
             discord.ui.ActionRow(
@@ -83,17 +96,24 @@ class PromotionReviewView(discord.ui.LayoutView):
 
         self.add_item(
             discord.ui.ActionRow(
-                EmojiListButton(),
+                EmojiListButton()
             )
         )
 
     async def update_review(
         self,
-        world_name: str,
-        description: str,
+        promote_type: str | None = None,
+        world_name: str = "",
+        description: str = "",
     ):
+        if promote_type is not None:
+            self.promote_type = promote_type
+
         self.world_name = world_name
         self.description = description
+
+        if self.promote_type != "buying":
+            self.selected_duration = None
 
         self.build_view()
 

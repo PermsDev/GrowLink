@@ -36,8 +36,8 @@ from views.phishing.phishing_database_review_view import (
 from views.emoji.review.review_view import EmojiReviewView
 from views.moderation.timeout_view import RemoveTimeoutButton
 from views.introduction.introduction_view import IntroductionView
-from views.promote.promote_view import PromoteView
-
+from views.promote.promote_view import PromoteView, PromoteViews
+from views.promote.promotion.dm_user.dm_user_button import PromoteDMUserButton
 
 # ======================
 # ENVIRONMENT
@@ -105,19 +105,20 @@ class GrowLink(commands.Bot):
             await init_databases()
             self._databases_initialized = True
             logger.info("Database berhasil diinisialisasi.")
-
+            await reload_emojis()
             await load_cogs(self)
-            logger.info("Cogs berhasil dimuat.")
-
             await sync_commands(self)
-            logger.info("Sinkronisasi command selesai.")
 
             self.add_view(IntroductionView())
-            self.add_view(PromoteView())
-            self.add_dynamic_items(RemoveTimeoutButton)
+            PromoteViews.register(self)
+            
+            self.add_dynamic_items(
+                RemoveTimeoutButton,
+                PromoteDMUserButton
+            )
 
-
-            await restore_phishing_review_views(self)     
+            # Restore review views
+            await restore_phishing_review_views(self)
             self.add_view(PhishingDatabaseReviewView())       
             self.add_view(EmojiReviewView(self))
 
@@ -178,16 +179,6 @@ async def on_ready():
         await set_bot_presence(bot)
     except Exception:
         logger.exception("Gagal memperbarui presence bot.")
-
-    # ======================
-    # LOAD EMOJIS
-    # ======================
-
-    try:
-        await reload_emojis()
-        logger.info("Cache emoji berhasil dimuat ulang.")
-    except Exception:
-        logger.exception("Gagal memuat emoji dari database.")
 
     if _ready_synced:
         logger.info("Inisialisasi on_ready sudah dilakukan sebelumnya.")

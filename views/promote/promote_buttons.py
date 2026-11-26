@@ -18,19 +18,17 @@ class PromoteButton(discord.ui.Button):
             style=discord.ButtonStyle.success,
             custom_id="growlink:promote:start",
         )
-        
     async def callback(self, interaction: discord.Interaction):
-        import time
-
         started = time.monotonic()
 
         try:
             modal = PromoteModal()
             await interaction.response.send_modal(modal)
-        except discord.HTTPException as error:
-            logger.error(
+
+        except discord.HTTPException:
+            logger.exception(
                 f"[Promote] Failed after "
-                f"{time.monotonic() - started:.3f}s: {error}"
+                f"{time.monotonic() - started:.3f}s"
             )
 
 class PromoteInformationButton(discord.ui.Button):

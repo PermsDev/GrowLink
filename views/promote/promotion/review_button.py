@@ -1,4 +1,5 @@
 
+from datetime import timedelta
 import logging
 import discord
 
@@ -12,13 +13,16 @@ from database.growlink.setup_manager import get_channel_id
 from database.growlink.webhook_manager import ensure_channel_webhook
 from database.main.game_manager import get_game_value
 from views.promote.promotion.result_view import PromotionResultView
+from views.promote.promotion.dm_user.dm_user_button import PromoteDMUserButton
 
 logger = logging.getLogger(__name__)
 
+
 class EmojiListButton(discord.ui.Button):
+
     def __init__(self):
         super().__init__(
-            label="Emoji List",
+            label="Use Emoji",
             emoji="🧩",
             style=discord.ButtonStyle.secondary,
             custom_id="growlink:promote:emoji_list",
@@ -30,12 +34,20 @@ class EmojiListButton(discord.ui.Button):
             ephemeral=True,
         )
 
+
+
+
 class SubmitPromotionButton(discord.ui.Button):
+
     def __init__(self, promotion_view: discord.ui.LayoutView):
         super().__init__(
-            label="Submit Promotion",
+            label="Publish Promotion",
             emoji="📨",
             style=discord.ButtonStyle.success,
+            disabled=(
+                promotion_view.promote_type == "buying"
+                and promotion_view.selected_duration is None
+            ),
             custom_id="growlink:promote:submit",
         )
 
@@ -55,6 +67,19 @@ class SubmitPromotionButton(discord.ui.Button):
             await interaction.response.send_message(
                 "⚠️ Your promotion description is too short. "
                 "Please edit it and provide at least 2 words.",
+                ephemeral=True,
+            )
+            return
+
+        if (
+            view.promote_type == "buying"
+            and view.selected_duration not in {
+                "1h", "3h", "6h", "12h",
+                "1d", "3d", "5d", "7d",
+            }
+        ):
+            await interaction.response.send_message(
+                "⚠️ Please select a valid promotion duration first.",
                 ephemeral=True,
             )
             return
@@ -81,6 +106,9 @@ class SubmitPromotionButton(discord.ui.Button):
             guild_ids = await get_active_feature_guild_ids(
                 FEATURE_PROMOTION
             )
+
+            target_guild_count = len(guild_ids)
+            promotion_date = discord.utils.utcnow()
 
             for guild_id in guild_ids:
                 try:
@@ -167,15 +195,16 @@ class SubmitPromotionButton(discord.ui.Button):
                     )
 
                     webhook_view = PromotionWebhookView(
+                        promote_type=view.promote_type,
                         world_name=view.world_name,
                         description=view.description,
-                        bot_name=(
-                            bot_user.name if bot_user else "GrowLink"
-                        ),
                         submitter=submitter,
+                        target_guild_count=target_guild_count,
+                        selected_duration=view.selected_duration,
+                        promotion_date=promotion_date,
                     )
 
-                    await webhook.send(
+                    webhook_message = await webhook.send(
                         view=webhook_view,
                         username=(
                             bot_user.name if bot_user else "GrowLink"
@@ -186,7 +215,10 @@ class SubmitPromotionButton(discord.ui.Button):
                             else discord.utils.MISSING
                         ),
                         allowed_mentions=discord.AllowedMentions.none(),
+                        wait=True,
                     )
+
+                    webhook_view.start_expiration(webhook_message)
 
                     sent_count += 1
 
@@ -219,7 +251,9 @@ class SubmitPromotionButton(discord.ui.Button):
         )
 
 
+
 class EditPromotionButton(discord.ui.Button):
+
     def __init__(self, promotion_view: discord.ui.LayoutView):
         super().__init__(
             label="Edit",
@@ -232,7 +266,11 @@ class EditPromotionButton(discord.ui.Button):
 
     async def callback(self, interaction: discord.Interaction):
         from views.promote.promotion.promotion_modal import PromoteModal
+        from views.promote.category_modal import PromoteCategoryModal
 
         await interaction.response.send_modal(
-            PromoteModal(review_view=self.promotion_view)
+            PromoteCategoryModal(
+                promote_type=self.promotion_view.promote_type,
+                review_view=self.promotion_view,
+            )
         )
