@@ -91,7 +91,7 @@ def create_promotion_view_panel(
 
         container_items.extend([
             discord.ui.TextDisplay(
-                f"{get_emoji('clock')} **Buyer Deadline:** {deadline}"
+                f"{get_emoji('WallClock')} **Buyer Deadline:** {deadline}"
             ),
             discord.ui.Separator(visible=True),
         ])

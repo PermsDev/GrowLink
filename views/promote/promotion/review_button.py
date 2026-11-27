@@ -265,7 +265,6 @@ class EditPromotionButton(discord.ui.Button):
         self.promotion_view = promotion_view
 
     async def callback(self, interaction: discord.Interaction):
-        from views.promote.promotion.promotion_modal import PromoteModal
         from views.promote.category_modal import PromoteCategoryModal
 
         await interaction.response.send_modal(
