@@ -43,7 +43,7 @@ class PromotionWebhookView(discord.ui.LayoutView):
                 selected_duration=selected_duration,
                 promotion_date=self.promotion_date,
                 title="GrowLink Promotion",
-                show_dm_button=True,
+                is_promote_review=False,
             )
         )
 

@@ -1,7 +1,7 @@
 
 import discord
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from database.growlink.emoji_manager import get_emoji
 from views.promote.promotion.dm_user.dm_user_button import (
@@ -13,6 +13,17 @@ from views.promote.utils import (
 )
 
 
+DURATION_TIMEDELTAS = {
+    "1h": timedelta(hours=1),
+    "3h": timedelta(hours=3),
+    "6h": timedelta(hours=6),
+    "12h": timedelta(hours=12),
+    "1d": timedelta(days=1),
+    "3d": timedelta(days=3),
+    "5d": timedelta(days=5),
+    "7d": timedelta(days=7),
+}
+
 def create_promotion_view_panel(
     promote_type: str,
     world_name: str,
@@ -22,12 +33,12 @@ def create_promotion_view_panel(
     selected_duration: str | None = None,
     promotion_date: datetime | None = None,
     title: str = "Review Promotion",
-    show_dm_button: bool = False,
+    is_promote_review: bool = True,
 ):
     if promotion_date is None:
         promotion_date = discord.utils.utcnow()
 
-    if show_dm_button:
+    if not is_promote_review:
         container_items = [
             discord.ui.Section(
                 discord.ui.TextDisplay(
@@ -59,10 +70,24 @@ def create_promotion_view_panel(
         ])
 
     if promote_type == "buying":
-        deadline = DURATION_LABELS.get(
-            selected_duration,
-            f"Please select a duration first. {get_emoji('warning')}"
-        )
+        if is_promote_review:
+            deadline = DURATION_LABELS.get(
+                selected_duration,
+                f"Please select a duration first. {get_emoji('warning')}"
+            )
+        else:
+            duration = DURATION_TIMEDELTAS.get(selected_duration)
+
+            if duration is not None:
+                deadline_timestamp = int(
+                    (promotion_date + duration).timestamp()
+                )
+
+                deadline = f"<t:{deadline_timestamp}:R>"
+            else:
+                deadline = (
+                    f"Invalid promotion duration. {get_emoji('warning')}"
+                )
 
         container_items.extend([
             discord.ui.TextDisplay(
