@@ -4,8 +4,10 @@ from database.growlink.emoji_manager import get_emoji
 from views.promote.promote_select import PromoteSelect
 from views.promote.promote_buttons import (
     PromoteInformationButton,
+    PromoteGuideButton,
     PromoteButton,
 )
+from views.promote.promotion.review_button import EmojiListButton
 
 
 class PromoteView(discord.ui.LayoutView):
@@ -32,7 +34,9 @@ class PromoteView(discord.ui.LayoutView):
 
         self.add_item(
             discord.ui.ActionRow(
-                PromoteInformationButton()
+                EmojiListButton(),
+                PromoteInformationButton(),
+                PromoteGuideButton(),
             )
         )
 
