@@ -39,7 +39,7 @@ class PromoteDMUserButton(
         if item is None:
             item = discord.ui.Button(
                 style=discord.ButtonStyle.secondary,
-                emoji="✉️",
+                emoji="📩",
                 custom_id=(
                     f"growlink:promote:dm:"
                     f"{self.submitter_id}:"

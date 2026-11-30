@@ -1,42 +1,95 @@
+
 import discord
+import json
+
+from pathlib import Path
 
 from database.growlink.emoji_manager import get_emoji
+from views.components.language_select import LanguageSelect
 
 
 class PromoteGuideView:
+
     @staticmethod
-    async def send(interaction: discord.Interaction):
+    def load_translations():
+        file_path = (
+            Path(__file__).resolve().parents[3]
+            / "locales"
+            / "promote"
+            / "guide.json"
+        )
+
+        with file_path.open("r", encoding="utf-8") as file:
+            return json.load(file)["translations"]
+
+    @staticmethod
+    def create_content(translations: dict, language: str):
+        data = translations.get(language, translations["en"])
+
+        content = [
+            f"## {data['title'].format(guide=get_emoji('guide'))}",
+            data["description"],
+        ]
+
+        for step in data["steps"]:
+            content.append(f"### {step['title']}")
+            content.append(step["description"])
+
+            for option in step.get("options", []):
+                content.append(
+                    f"- {get_emoji('checklist')} {option}"
+                )
+
+        content.append(
+            f"\n-# {data['warning'].format(warning=get_emoji('warning'))}"
+        )
+
+        return "\n".join(content)
+
+    @staticmethod
+    def create_view(translations: dict, current_language: str):
+        view = discord.ui.View(timeout=300)
+
+        async def language_callback(interaction, selected_language):
+            await interaction.response.edit_message(
+                content=PromoteGuideView.create_content(
+                    translations,
+                    selected_language,
+                ),
+                view=PromoteGuideView.create_view(
+                    translations,
+                    selected_language,
+                ),
+            )
+
+        view.add_item(
+            LanguageSelect(
+                translations=translations,
+                current_language=current_language,
+                callback_handler=language_callback,
+            )
+        )
+
+        return view
+
+    @staticmethod
+    async def send(
+        interaction: discord.Interaction,
+        current_language: str = "en",
+    ):
+        translations = PromoteGuideView.load_translations()
+
+        if current_language not in translations:
+            current_language = "en"
+
         await interaction.response.send_message(
-            f"## {get_emoji('guide')} GrowLink Promote Guide\n"
-            "Follow these steps to publish your promotion "
-            "across the GrowLink network.\n\n"
-            "**1. Start a Promotion**\n"
-            "Click **Promote Item / World** to begin creating "
-            "a new promotion.\n\n"
-            "**2. Select Promotion Type**\n"
-            "Choose the type of promotion you want to publish:\n"
-            f"- {get_emoji('checklist')} **Selling:** Advertise items, worlds, "
-            "or services you offer.\n"
-            f"- {get_emoji('checklist')} **Buying:** Find items, worlds, "
-            "or services you are looking to purchase.\n\n"
-            "**3. Enter Promotion Details**\n"
-            "Provide the requested information, including your "
-            "World Name and promotion description.\n\n"
-            "**4. Set Buyer Deadline**\n"
-            "For Buying promotions, select the desired duration "
-            "to specify how long your buying request remains relevant.\n\n"
-            "**5. Review Your Promotion**\n"
-            "Check your promotion details before publishing. "
-            "You can edit your information if something needs "
-            "to be corrected.\n\n"
-            "**6. Publish Your Promotion**\n"
-            "Submit your promotion to distribute it across "
-            "eligible servers that have GrowLink Promote enabled.\n\n"
-            "**7. Contact the Promoter**\n"
-            "Use the **DM User** button on a published promotion "
-            "to contact its owner directly.\n\n"
-            f"-# {get_emoji('warning')} Make sure your promotion information is accurate "
-            "before publishing. Descriptions must contain at least "
-            "two words.",
+            content=PromoteGuideView.create_content(
+                translations,
+                current_language,
+            ),
+            view=PromoteGuideView.create_view(
+                translations,
+                current_language,
+            ),
             ephemeral=True,
         )

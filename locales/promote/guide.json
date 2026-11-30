@@ -1,0 +1,83 @@
+
+{
+    "translations": {
+        "en": {
+            "title": "{guide} GrowLink Promote Guide",
+            "description": "Follow these steps to publish your promotion across the GrowLink network.",
+            "steps": [
+                {
+                    "title": "1. Select Promotion Type",
+                    "description": "-# Choose the type of promotion you want to publish:",
+                    "options": [
+                        "**Selling:** Advertise items or blocks you offer.",
+                        "**Buying:** Find items or blocks you want to purchase.",
+                        "**Service:** Promote services you provide to the Growtopia community.",
+                        "**World:** Advertise your world to attract visitors or potential buyers."
+                    ]
+                },
+                {
+                    "title": "2. Enter Promotion Details",
+                    "description": "-# Provide the requested information, including your World Name and promotion description."
+                },
+                {
+                    "title": "3. Set Buyer Deadline",
+                    "description": "-# For Buying promotions, select the desired duration to specify how long your buying request remains relevant."
+                },
+                {
+                    "title": "4. Review Your Promotion",
+                    "description": "-# Check your promotion details before publishing. You can edit your information if something needs to be corrected."
+                },
+                {
+                    "title": "5. Publish Your Promotion",
+                    "description": "-# Submit your promotion to distribute it across eligible servers that have GrowLink Promote enabled."
+                },
+                {
+                    "title": "6. Contact the Promoter",
+                    "description": "-# Use the **DM User** button on a published promotion to contact its owner directly."
+                }
+            ],
+            "warning": "{warning} Make sure your promotion information is accurate before publishing. Descriptions must contain at least two words."
+        },
+        "id": {
+            "title": "{guide} Panduan GrowLink Promote",
+            "description": "Ikuti langkah-langkah berikut untuk menerbitkan promosi kamu ke seluruh jaringan GrowLink.",
+            "steps": [
+                {
+                    "title": "1. Mulai Promosi",
+                    "description": "-# Klik **Promote Item / World** untuk mulai membuat promosi baru."
+                },
+                {
+                    "title": "2. Pilih Jenis Promosi",
+                    "description": "-# Pilih jenis promosi yang ingin kamu terbitkan:",
+                    "options": [
+                        "**Selling (Jual):** Iklankan item atau block yang ingin kamu jual.",
+                        "**Buying (Beli):** Cari item atau block yang ingin kamu beli.",
+                        "**Service (Jasa):** Promosikan jasa yang kamu tawarkan kepada komunitas Growtopia.",
+                        "**World:** Iklankan world kamu untuk menarik pengunjung atau calon pembeli."
+                    ]
+                },
+                {
+                    "title": "3. Masukkan Detail Promosi",
+                    "description": "-# Masukkan informasi yang diminta, termasuk World Name dan deskripsi promosi."
+                },
+                {
+                    "title": "4. Tentukan Batas Waktu Pembelian",
+                    "description": "-# Untuk promosi Buying, pilih durasi yang diinginkan untuk menentukan berapa lama permintaan pembelian kamu berlaku."
+                },
+                {
+                    "title": "5. Periksa Promosi",
+                    "description": "-# Periksa detail promosi sebelum diterbitkan. Kamu dapat mengedit informasi jika ada yang perlu diperbaiki."
+                },
+                {
+                    "title": "6. Terbitkan Promosi",
+                    "description": "-# Kirim promosi kamu agar didistribusikan ke server yang memenuhi syarat dan mengaktifkan GrowLink Promote."
+                },
+                {
+                    "title": "7. Hubungi Pemilik Promosi",
+                    "description": "-# Gunakan tombol **DM User** pada promosi yang telah diterbitkan untuk menghubungi pemiliknya secara langsung."
+                }
+            ],
+            "warning": "{warning} Pastikan informasi promosi kamu sudah benar sebelum diterbitkan. Deskripsi harus terdiri dari minimal dua kata."
+        }
+    }
+}

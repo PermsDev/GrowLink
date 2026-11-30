@@ -1,0 +1,39 @@
+
+{
+    "translations": {
+        "en": {
+            "title": "{info} About GrowLink Promote",
+            "description": "GrowLink Promote is a cross-server promotion system designed for the Growtopia community.\n\nIt allows you to advertise items, worlds, and services to a wider audience through Discord servers that have GrowLink Promote enabled.",
+            "features_title": "Available Features",
+            "features": [
+                "Reach a wider audience through cross-server promotion",
+                "Promote items and blocks you want to buy or sell",
+                "Advertise services you offer to the community",
+                "Showcase your worlds and attract potential visitors",
+                "Use custom GrowLink emojis, including Growtopia item emojis, in your descriptions",
+                "Set a duration for Buying promotions",
+                "Send a one-way message to promotion owners using the 📩 button"
+            ] ,
+            "distribution_title": "Promotion Distribution",
+            "distribution": "Once published, your promotion is distributed to configured promotion channels across eligible Discord servers.",
+            "warning": "{warning} GrowLink Promote is currently in beta testing. Features and availability may change."
+        },
+        "id": {
+            "title": "{info} Tentang GrowLink Promote",
+            "description": "GrowLink Promote adalah sistem promosi lintas server yang dirancang untuk komunitas Growtopia.\n\nFitur ini memungkinkan kamu mengiklankan item, world, dan jasa kepada lebih banyak orang melalui server Discord yang mengaktifkan GrowLink Promote.",
+            "features_title": "Fitur yang Tersedia",
+            "features": [
+                "Jangkau lebih banyak orang melalui promosi lintas server",
+                "Promosikan item dan block yang ingin kamu jual atau beli",
+                "Iklankan jasa yang kamu tawarkan kepada komunitas",
+                "Perkenalkan world milikmu dan tarik pengunjung potensial",
+                "Gunakan emoji custom GrowLink, termasuk emoji item Growtopia, dalam deskripsi promosi",
+                "Atur durasi untuk promosi Beli",
+                "Kirim pesan satu arah kepada pemilik promosi melalui tombol 📩"
+            ],
+            "distribution_title": "Distribusi Promosi",
+            "distribution": "Setelah diterbitkan, promosi akan didistribusikan ke channel promosi yang telah dikonfigurasi pada server Discord yang memenuhi syarat.",
+            "warning": "{warning} GrowLink Promote saat ini masih dalam tahap pengujian beta. Fitur dan ketersediaan dapat berubah sewaktu-waktu."
+        }
+    }
+}
