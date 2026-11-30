@@ -5,9 +5,10 @@ from views.promote.promote_select import PromoteSelect
 from views.promote.promote_buttons import (
     PromoteInformationButton,
     PromoteGuideButton,
-    PromoteButton,
 )
 from views.promote.promotion.review_button import EmojiListButton
+
+from views.promote.old.promote_button import PromoteLegacyView
 
 
 class PromoteView(discord.ui.LayoutView):
@@ -39,14 +40,6 @@ class PromoteView(discord.ui.LayoutView):
                 PromoteGuideButton(),
             )
         )
-
-
-class PromoteLegacyView(discord.ui.View):
-
-    def __init__(self):
-        super().__init__(timeout=None)
-        self.add_item(PromoteButton())
-
 
 class PromoteViews:
 
