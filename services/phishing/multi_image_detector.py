@@ -4,6 +4,7 @@ from datetime import timedelta
 
 import discord
 
+from database.growlink.emoji_manager import get_emoji
 from database.growlink.phishing.phishing_image_manager import (
     get_active_images,
     get_by_sha256,
@@ -20,13 +21,8 @@ from services.phishing.image_detector import (
     calculate_similarity,
 )
 
-from utils.moderation.delete_message import (
-    delete_message,
-)
-
-from utils.moderation.timeout import (
-    timeout_member,
-)
+from utils.moderation.delete_message import delete_message
+from utils.moderation.timeout import timeout_member
 
 
 PHISHING_THRESHOLD = 80.0
@@ -157,15 +153,12 @@ async def analyze_multi_images(
     )
 
     if phishing_count == 0:
-
         status = "safe"
-
+        
     elif phishing_count == total_images:
-
         status = "phishing"
-
+        
     else:
-
         status = "review"
 
     if status == "phishing":
@@ -184,6 +177,13 @@ async def analyze_multi_images(
                 message=message,
                 reason="Phishing detected",
             )
+            
+            if delete_success:
+
+                await message.channel.send(
+                    f"{get_emoji('warning')} {message.author.mention}, "
+                    "your message was removed because it was detected as phishing."
+                )
 
     elif status == "review" and message is not None:
 

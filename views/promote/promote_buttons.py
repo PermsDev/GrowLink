@@ -1,6 +1,4 @@
 import logging
-import time
-
 import discord
 
 from database.growlink.emoji_manager import get_emoji
