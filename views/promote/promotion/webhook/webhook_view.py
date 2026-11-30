@@ -4,10 +4,12 @@ import discord
 from datetime import datetime
 
 from views.promote.promote_select import PromoteSelect
+from views.promote.promotion.review_button import EmojiListButton
 from views.promote.promotion.view_panel import (
     create_promotion_view_panel,
 )
 from views.promote.promote_buttons import (
+    PromoteGuideButton,
     PromoteInformationButton,
 )
 from views.promote.promotion.dm_user.dm_user_button import (
@@ -55,7 +57,9 @@ class PromotionWebhookView(discord.ui.LayoutView):
 
         self.add_item(
             discord.ui.ActionRow(
-                PromoteInformationButton()
+                PromoteInformationButton(),
+                EmojiListButton(),
+                PromoteGuideButton(),
             )
         )
 

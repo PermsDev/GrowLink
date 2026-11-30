@@ -35,8 +35,8 @@ class PromoteView(discord.ui.LayoutView):
 
         self.add_item(
             discord.ui.ActionRow(
-                EmojiListButton(),
                 PromoteInformationButton(),
+                EmojiListButton(),
                 PromoteGuideButton(),
             )
         )
