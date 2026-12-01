@@ -1,10 +1,13 @@
 
+import logging
+
 from dataclasses import dataclass
 from datetime import timedelta
 
 import discord
 
 from database.growlink.emoji_manager import get_emoji
+
 from database.growlink.phishing.phishing_image_manager import (
     get_active_images,
     get_by_sha256,
@@ -24,6 +27,8 @@ from services.phishing.image_detector import (
 from utils.moderation.delete_message import delete_message
 from utils.moderation.timeout import timeout_member
 
+
+logger = logging.getLogger("growlink")
 
 PHISHING_THRESHOLD = 80.0
 
@@ -115,6 +120,7 @@ async def analyze_multi_images(
 
     review_ids = []
     action_id = None
+    failed_images = []
 
     if not images:
 
@@ -123,6 +129,8 @@ async def analyze_multi_images(
             "results": [],
             "total_images": 0,
             "phishing_count": 0,
+            "failed_count": 0,
+            "failed_images": [],
             "review_ids": [],
             "action_id": None,
             "timeout": False,
@@ -135,16 +143,31 @@ async def analyze_multi_images(
 
     results = []
 
-    for image_bytes in images:
+    for index, image_bytes in enumerate(images, start=1):
 
-        result = await analyze_image(
-            image_bytes=image_bytes,
-            phishing_images=phishing_images,
-        )
+        try:
 
-        results.append(result)
+            result = await analyze_image(
+                image_bytes=image_bytes,
+                phishing_images=phishing_images,
+            )
 
-    total_images = len(results)
+            results.append(result)
+
+        except (OSError, ValueError, SyntaxError) as error:
+
+            logger.warning(
+                "Gagal membaca gambar ke-%s untuk deteksi phishing: %s",
+                index,
+                error,
+            )
+
+            failed_images.append({
+                "index": index,
+                "error": str(error),
+            })
+
+    total_images = len(images)
 
     phishing_count = sum(
         1
@@ -152,14 +175,27 @@ async def analyze_multi_images(
         if result.is_phishing
     )
 
+    failed_count = len(failed_images)
+
+    # Determine detection status.
+
     if phishing_count == 0:
+
         status = "safe"
-        
-    elif phishing_count == total_images:
-        status = "phishing"
-        
-    else:
+
+    elif failed_count > 0:
+
         status = "review"
+
+    elif phishing_count == len(results):
+
+        status = "phishing"
+
+    else:
+
+        status = "review"
+
+    # Handle confirmed phishing.
 
     if status == "phishing":
 
@@ -177,13 +213,15 @@ async def analyze_multi_images(
                 message=message,
                 reason="Phishing detected",
             )
-            
+
             if delete_success:
 
                 await message.channel.send(
                     f"{get_emoji('warning')} {message.author.mention}, "
                     "your message was removed because it was detected as phishing."
                 )
+
+    # Handle manual review.
 
     elif status == "review" and message is not None:
 
@@ -214,6 +252,8 @@ async def analyze_multi_images(
         "results": results,
         "total_images": total_images,
         "phishing_count": phishing_count,
+        "failed_count": failed_count,
+        "failed_images": failed_images,
         "review_ids": review_ids,
         "action_id": action_id,
         "timeout": timeout_success,
