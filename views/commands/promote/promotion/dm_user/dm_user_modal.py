@@ -3,7 +3,7 @@ import discord
 
 from datetime import datetime
 
-from views.promote.utils import (
+from views.commands.promote.utils import (
     PROMOTE_TITLES,
     get_promotion_emoji,
 )

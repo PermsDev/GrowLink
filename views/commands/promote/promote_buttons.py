@@ -2,8 +2,8 @@ import logging
 import discord
 
 from database.growlink.emoji_manager import get_emoji
-from views.promote.info.views import PromoteInformationView
-from views.promote.guide.views import PromoteGuideView
+from views.commands.promote.info.views import PromoteInformationView
+from views.commands.promote.guide.views import PromoteGuideView
 
 logger = logging.getLogger(__name__)
 class PromoteInformationButton(discord.ui.Button):

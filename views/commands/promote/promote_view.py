@@ -1,14 +1,14 @@
 import discord
 
 from database.growlink.emoji_manager import get_emoji
-from views.promote.promote_select import PromoteSelect
-from views.promote.promote_buttons import (
+from views.commands.promote.promote_select import PromoteSelect
+from views.commands.promote.promote_buttons import (
     PromoteInformationButton,
     PromoteGuideButton,
 )
-from views.promote.promotion.review_button import EmojiListButton
+from views.commands.promote.promotion.review_button import EmojiListButton
 
-from views.promote.old.promote_button import PromoteLegacyView
+from views.commands.promote.old.promote_button import PromoteLegacyView
 
 
 class PromoteView(discord.ui.LayoutView):

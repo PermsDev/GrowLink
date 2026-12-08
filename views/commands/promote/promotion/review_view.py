@@ -2,13 +2,13 @@ import discord
 
 from config.constants import FEATURE_PROMOTION
 from database.growlink.feature_manager import get_active_feature_guild_ids
-from views.promote.promotion.view_panel import (
+from views.commands.promote.promotion.view_panel import (
     create_promotion_view_panel,
 )
-from views.promote.promotion.duration_select import (
+from views.commands.promote.promotion.duration_select import (
     PromotionDurationSelect
 )
-from views.promote.promotion.review_button import (
+from views.commands.promote.promotion.review_button import (
     EditPromotionButton,
     SubmitPromotionButton,
     EmojiListButton,

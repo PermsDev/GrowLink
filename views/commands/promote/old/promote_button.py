@@ -21,7 +21,7 @@ class PromoteButton(discord.ui.Button):
         started = time.monotonic()
 
         try:
-            from views.promote.promote_view import PromoteView
+            from views.commands.promote.promote_view import PromoteView
 
             arrow = get_emoji("redArrow")
             warning = get_emoji("warning")

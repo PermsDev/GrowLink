@@ -33,11 +33,11 @@ from views.phishing.phishing_database_review_view import (
     PhishingDatabaseReviewView,
 )
 
-from views.emoji.review.review_view import EmojiReviewView
+from views.components.emoji.review.review_view import EmojiReviewView
 from views.moderation.timeout_view import RemoveTimeoutButton
-from views.introduction.introduction_view import IntroductionView
-from views.promote.promote_view import PromoteView, PromoteViews
-from views.promote.promotion.dm_user.dm_user_button import PromoteDMUserButton
+from views.commands.introduction.introduction_view import IntroductionView
+from views.commands.promote.promote_view import PromoteView, PromoteViews
+from views.commands.promote.promotion.dm_user.dm_user_button import PromoteDMUserButton
 
 # ======================
 # ENVIRONMENT

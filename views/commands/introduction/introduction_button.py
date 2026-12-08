@@ -4,7 +4,7 @@ from database.main.user.intro_manager import (
     get_introduction
 )
 
-from views.introduction.introduction_modal import (
+from views.commands.introduction.introduction_modal import (
     IntroductionModal
 )
 

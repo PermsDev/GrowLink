@@ -3,8 +3,8 @@ import logging
 import discord
 import time
 
-from views.promote.utils import get_promotion_emoji
-from views.promote.category_modal import PromoteCategoryModal
+from views.commands.promote.utils import get_promotion_emoji
+from views.commands.promote.category_modal import PromoteCategoryModal
 
 logger = logging.getLogger(__name__)
 

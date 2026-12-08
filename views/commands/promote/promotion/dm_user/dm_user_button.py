@@ -4,7 +4,7 @@ import discord
 
 from datetime import datetime, timedelta, timezone
 
-from views.promote.promotion.dm_user.dm_user_modal import (
+from views.commands.promote.promotion.dm_user.dm_user_modal import (
     PromoteDMUserModal,
 )
 

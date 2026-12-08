@@ -3,9 +3,9 @@ import re
 
 import discord
 
-from views.promote.promotion.review_view import PromotionReviewView
+from views.commands.promote.promotion.review_view import PromotionReviewView
 from services.emoji.emoji_parser import parse_emojis
-from views.promote.utils import PROMOTE_TITLES
+from views.commands.promote.utils import PROMOTE_TITLES
 
 
 class PromoteCategoryModal(discord.ui.Modal):

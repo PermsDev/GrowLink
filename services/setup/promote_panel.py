@@ -8,7 +8,7 @@ from database.growlink.setup_manager import (
 from database.growlink.webhook_manager import (
     replace_channel_webhook,
 )
-from views.promote.promote_view import PromoteView
+from views.commands.promote.promote_view import PromoteView
 
 
 async def create_promote_panel(

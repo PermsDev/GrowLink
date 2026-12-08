@@ -9,7 +9,7 @@ from services.display_name.display_name_service import (
     update_member_display_name,
 )
 
-from views.introduction.introduction_role_service import (
+from views.commands.introduction.introduction_role_service import (
     give_introduction_role,
 )
 

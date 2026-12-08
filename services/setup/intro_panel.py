@@ -6,7 +6,7 @@ from database.growlink.setup_manager import (
     get_setup,
     upsert_setup,
 )
-from views.introduction.introduction_view import IntroductionView
+from views.commands.introduction.introduction_view import IntroductionView
 
 
 async def create_intro_panel(

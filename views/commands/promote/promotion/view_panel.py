@@ -4,10 +4,10 @@ import discord
 from datetime import datetime, timedelta
 
 from database.growlink.emoji_manager import get_emoji
-from views.promote.promotion.dm_user.dm_user_button import (
+from views.commands.promote.promotion.dm_user.dm_user_button import (
     PromoteDMUserButton,
 )
-from views.promote.utils import (
+from views.commands.promote.utils import (
     get_promotion_emoji,
     DURATION_LABELS,
 )

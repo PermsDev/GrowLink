@@ -1,6 +1,6 @@
 import discord
 
-from views.introduction.introduction_button import (
+from views.commands.introduction.introduction_button import (
     IntroductionButton,
 )
 

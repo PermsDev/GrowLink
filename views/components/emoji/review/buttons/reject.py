@@ -1,6 +1,6 @@
 import discord
 
-from views.emoji.review.review_utils import (
+from views.components.emoji.review.review_utils import (
     check_reviewer,
     is_pending,
     create_updated_embed,

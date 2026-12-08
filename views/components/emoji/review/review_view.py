@@ -1,7 +1,7 @@
 import discord
 from discord.ext import commands
 
-from views.emoji.review.buttons import (
+from views.components.emoji.review.buttons import (
     ApproveEmojiButton,
     RejectEmojiButton,
     EditEmojiNameButton,

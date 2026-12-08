@@ -8,12 +8,12 @@ from database.growlink.feature_manager import (
     get_active_feature_guild_ids,
     deactivate_feature,
 )
-from views.emoji.emoji_view import EmojiListView
+from views.components.emoji.emoji_view import EmojiListView
 from database.growlink.setup_manager import get_channel_id
 from database.growlink.webhook_manager import ensure_channel_webhook
 from database.main.game_manager import get_game_value
-from views.promote.promotion.result_view import PromotionResultView
-from views.promote.promotion.dm_user.dm_user_button import PromoteDMUserButton
+from views.commands.promote.promotion.result_view import PromotionResultView
+from views.commands.promote.promotion.dm_user.dm_user_button import PromoteDMUserButton
 
 logger = logging.getLogger(__name__)
 
@@ -90,7 +90,7 @@ class SubmitPromotionButton(discord.ui.Button):
         sent_count = 0
 
         try:
-            from views.promote.promotion.webhook.webhook_view import (
+            from views.commands.promote.promotion.webhook.webhook_view import (
                 PromotionWebhookView,
             )
 
@@ -265,7 +265,7 @@ class EditPromotionButton(discord.ui.Button):
         self.promotion_view = promotion_view
 
     async def callback(self, interaction: discord.Interaction):
-        from views.promote.category_modal import PromoteCategoryModal
+        from views.commands.promote.category_modal import PromoteCategoryModal
 
         await interaction.response.send_modal(
             PromoteCategoryModal(

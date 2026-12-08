@@ -1,12 +1,12 @@
 import discord
 
-from views.emoji.review.review_utils import (
+from views.components.emoji.review.review_utils import (
     check_reviewer,
     is_pending,
     get_submission_name,
 )
 
-from views.emoji.review.review_modal import EmojiNameModal
+from views.components.emoji.review.review_modal import EmojiNameModal
 
 
 class EditEmojiNameButton(discord.ui.Button):

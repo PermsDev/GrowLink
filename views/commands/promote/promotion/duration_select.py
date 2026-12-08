@@ -1,6 +1,6 @@
 
 import discord
-from views.promote.utils import DURATION_LABELS
+from views.commands.promote.utils import DURATION_LABELS
 
 class PromotionDurationSelect(discord.ui.Select):
 

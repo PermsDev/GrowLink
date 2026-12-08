@@ -4,8 +4,8 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from views.emoji.emoji_view import EmojiListView
-from views.emoji.review import (
+from views.components.emoji.emoji_view import EmojiListView
+from views.components.emoji.review import (
     EmojiReviewView,
     is_valid_emoji_name,
 )
