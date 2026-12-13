@@ -1,9 +1,9 @@
-
 from datetime import datetime
 
 import discord
 
 from database.growlink.emoji_manager import get_emoji
+from utils.moderation.delete_scheduler import reset_delete_timer
 
 from views.commands.clash.guide.guide_select import CLASH_GUIDE
 from views.commands.clash.clash_category import CLASH_CATEGORIES, CLASH_EMOJI
@@ -19,6 +19,8 @@ class ClashGuideView(discord.ui.View):
 
         self.owner_id = owner_id
         self.selected = selected
+        self.managed_by_api = False
+        self.message = None
 
         embed = discord.Embed(
             title="GUILD CLASH — GUIDE",
@@ -106,13 +108,20 @@ class ClashGuideView(discord.ui.View):
             )
             return False
 
+        if self.managed_by_api and self.message:
+            await reset_delete_timer(
+                message_id=self.message.id,
+                delete_after=300,
+                queue_key="clash_view",
+            )
+
         return True
 
     async def on_timeout(self):
         for item in self.children:
             item.disabled = True
 
-        if hasattr(self, "message"):
+        if self.message:
             try:
                 await self.message.edit(view=self)
             except discord.HTTPException:
