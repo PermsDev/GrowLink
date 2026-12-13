@@ -135,6 +135,7 @@ async def display_clash(
                     RAINBOW_LINE_PATH,
                     filename="GlowingRGBLine.gif",
                 ),
+                silent=True,
             )
 
             view.message = message
