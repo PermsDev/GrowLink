@@ -1,3 +1,4 @@
+
 from datetime import datetime
 
 import discord
@@ -14,12 +15,15 @@ class ClashGuideView(discord.ui.View):
         self,
         owner_id: int,
         selected: str | None = None,
+        managed_by_api: bool = False,
+        timer_message_id: int | None = None,
     ):
         super().__init__(timeout=3600)
 
         self.owner_id = owner_id
         self.selected = selected
-        self.managed_by_api = False
+        self.managed_by_api = managed_by_api
+        self.timer_message_id = timer_message_id
         self.message = None
 
         embed = discord.Embed(
@@ -42,6 +46,7 @@ class ClashGuideView(discord.ui.View):
 
         self.embed = embed
 
+        # Select dinonaktifkan sementara karena fitur belum tersedia.
         # self.add_item(
         #     ClashGuideSelect(
         #         owner_id=owner_id,
@@ -101,19 +106,30 @@ class ClashGuideView(discord.ui.View):
         self,
         interaction: discord.Interaction,
     ) -> bool:
-        if interaction.user.id != self.owner_id:
+        is_public_api_view = (
+            self.managed_by_api
+            and self.timer_message_id is None
+        )
+
+        if not is_public_api_view and interaction.user.id != self.owner_id:
             await interaction.response.send_message(
                 "This menu is not yours to use.",
                 ephemeral=True,
             )
             return False
 
-        if self.managed_by_api and self.message:
-            await reset_delete_timer(
-                message_id=self.message.id,
-                delete_after=300,
-                queue_key="clash_view",
+        if self.managed_by_api:
+            message_id = (
+                self.timer_message_id
+                or (self.message.id if self.message else None)
             )
+
+            if message_id:
+                await reset_delete_timer(
+                    message_id=message_id,
+                    delete_after=300,
+                    queue_key="clash_view",
+                )
 
         return True
 
