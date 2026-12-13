@@ -3,6 +3,10 @@ import logging
 
 import discord
 from discord.ext import commands
+import os
+import uvicorn
+
+from services.api.server import create_api
 
 from core.loader import load_cogs
 from core.presence import set_bot_presence
@@ -97,6 +101,8 @@ class GrowLink(commands.Bot):
         super().__init__(*args, **kwargs)
         self.delete_task = None
         self._databases_initialized = False
+        self.api_server = None
+        self.api_task = None
 
     async def setup_hook(self):
         logger.info("Memulai setup GrowLink...")
@@ -121,13 +127,39 @@ class GrowLink(commands.Bot):
             await restore_phishing_review_views(self)
             self.add_view(PhishingDatabaseReviewView())       
             self.add_view(EmojiReviewView(self))
+            
+            await self.start_api()
 
         except Exception:
             logger.exception("Terjadi kesalahan saat setup GrowLink.")
             raise
+        
+    async def start_api(self):
+        app = create_api(self)
+
+        config = uvicorn.Config(
+            app,
+            host="0.0.0.0",
+            port=int(os.getenv("INTERNAL_API_PORT", "8766")),
+            log_level="warning",
+            access_log=False,
+        )
+
+        self.api_server = uvicorn.Server(config)
+
+        self.api_task = asyncio.create_task(
+            self.api_server.serve(),
+            name="growlink-api-server",
+        )
+
+        logger.info("GrowLink Internal API started on port 8766.")
 
     async def close(self):
         logger.info("Menutup GrowLink...")
+        
+        # Stop Internal API
+        if self.api_server is not None:
+            self.api_server.should_exit = True
 
         if self.delete_task is not None and not self.delete_task.done():
             self.delete_task.cancel()

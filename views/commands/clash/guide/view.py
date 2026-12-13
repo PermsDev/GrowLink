@@ -111,3 +111,9 @@ class ClashGuideView(discord.ui.View):
     async def on_timeout(self):
         for item in self.children:
             item.disabled = True
+
+        if hasattr(self, "message"):
+            try:
+                await self.message.edit(view=self)
+            except discord.HTTPException:
+                pass

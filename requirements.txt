@@ -5,3 +5,5 @@ Pillow
 ImageHash
 aiohttp
 PyNaCl
+fastapi
+uvicorn

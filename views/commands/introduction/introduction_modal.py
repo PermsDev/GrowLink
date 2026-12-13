@@ -13,7 +13,7 @@ from views.commands.introduction.introduction_role_service import (
     give_introduction_role,
 )
 
-from services.api.permacore_api import (
+from services.api.export.intro_growid import (
     update_growid_card,
 )
 
