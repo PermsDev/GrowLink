@@ -13,7 +13,7 @@ class PromoteInformationView:
     @staticmethod
     def load_translations():
         file_path = (
-            Path(__file__).resolve().parents[3]
+            Path(__file__).resolve().parents[4]
             / "locales"
             / "promote"
             / "info.json"
