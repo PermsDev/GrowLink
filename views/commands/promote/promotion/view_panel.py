@@ -100,7 +100,7 @@ def create_promotion_view_panel(
         discord.ui.TextDisplay(description),
         discord.ui.Separator(visible=True),
         discord.ui.TextDisplay(
-            f"-# {get_emoji('Edit')} Submitted by **{submitter}** || "
+            f"-# {get_emoji('Edit')} Submitted by `{submitter}` || "
             f"{get_emoji('discord')} {target_guild_count} Servers"
         ),
     ])
