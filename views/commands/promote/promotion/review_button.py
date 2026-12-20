@@ -13,7 +13,10 @@ from database.growlink.setup_manager import get_channel_id
 from database.growlink.webhook_manager import ensure_channel_webhook
 from database.main.game_manager import get_game_value
 from views.commands.promote.promotion.result_view import PromotionResultView
-from views.commands.promote.promotion.dm_user.dm_user_button import PromoteDMUserButton
+from views.commands.promote.promotion.dm_user.dm_user_button import (
+    PromoteDMUserButton,
+)
+from utils.exceptions import WebhookLimitReached
 
 logger = logging.getLogger(__name__)
 
@@ -33,8 +36,6 @@ class EmojiListButton(discord.ui.Button):
             view=EmojiListView(),
             ephemeral=True,
         )
-
-
 
 
 class SubmitPromotionButton(discord.ui.Button):
@@ -222,6 +223,37 @@ class SubmitPromotionButton(discord.ui.Button):
 
                     sent_count += 1
 
+                except WebhookLimitReached:
+                    logger.warning(
+                        "Webhook limit reached in guild %s, channel %s.",
+                        guild_id,
+                        channel_id,
+                    )
+
+                    try:
+                        await channel.send(
+                            content=(
+                                "⚠️ **GrowLink — Webhook Limit Reached**\n\n"
+                                "This channel has reached Discord's maximum "
+                                "webhook limit (15).\n\n"
+                                "GrowLink cannot publish promotions in this "
+                                "channel until an unused webhook is removed.\n\n"
+                                "Please contact your server administrator "
+                                "to resolve this issue."
+                            ),
+                            allowed_mentions=discord.AllowedMentions.none(),
+                        )
+
+                    except discord.HTTPException:
+                        logger.exception(
+                            "Failed to send webhook limit notification "
+                            "to channel %s in guild %s.",
+                            channel_id,
+                            guild_id,
+                        )
+
+                    continue
+
                 except discord.HTTPException:
                     logger.exception(
                         "Discord HTTP error sending promotion to guild %s",
@@ -249,7 +281,6 @@ class SubmitPromotionButton(discord.ui.Button):
         await interaction.edit_original_response(
             view=PromotionResultView(success=sent_count > 0)
         )
-
 
 
 class EditPromotionButton(discord.ui.Button):

@@ -1,7 +1,9 @@
+
 import discord
 from asyncmy.cursors import DictCursor
 
 from database.database import get_grow_pool as get_pool
+from utils.exceptions import WebhookLimitReached
 
 
 async def get_webhook_by_channel(channel_id: int) -> dict | None:
@@ -58,6 +60,23 @@ async def save_webhook(
         await conn.commit()
 
 
+async def create_channel_webhook(
+    channel: discord.TextChannel,
+    reason: str,
+) -> discord.Webhook:
+    try:
+        return await channel.create_webhook(
+            name="GrowLink",
+            reason=reason,
+        )
+
+    except discord.HTTPException as error:
+        if error.code == 30007:
+            raise WebhookLimitReached() from error
+
+        raise
+
+
 async def replace_channel_webhook(
     bot: discord.Client,
     channel: discord.TextChannel,
@@ -79,8 +98,8 @@ async def replace_channel_webhook(
                 )
                 break
 
-    webhook = await channel.create_webhook(
-        name="GrowLink",
+    webhook = await create_channel_webhook(
+        channel=channel,
         reason="Create new GrowLink webhook during Promote setup",
     )
 
@@ -127,8 +146,8 @@ async def ensure_channel_webhook(
             ):
                 pass
 
-    webhook = await channel.create_webhook(
-        name="GrowLink",
+    webhook = await create_channel_webhook(
+        channel=channel,
         reason="Create or refresh GrowLink channel webhook",
     )
 

@@ -1,4 +1,7 @@
 import discord
+import logging
+
+logger = logging.getLogger(__name__)
 
 from config.constants import PROMOTE_CHANNEL_KEY
 from database.growlink.setup_manager import (
@@ -60,30 +63,62 @@ async def create_promote_panel(
                 ):
                     pass
 
-    webhook = await replace_channel_webhook(
-        bot=bot,
-        channel=channel,
-    )
+    # Menambahkan try-except untuk menangani kemungkinan kegagalan saat mengganti webhook saluran
+    try:
+        webhook = await replace_channel_webhook(
+            bot=bot,
+            channel=channel,
+        )
+
+    except discord.HTTPException as error:
+        if error.code == 30007:
+            logger.error(
+                "[Promote Panel] Channel has reached the maximum "
+                "webhook limit (15). Channel ID: %s",
+                channel.id,
+            )
+
+            raise RuntimeError(
+                "This channel has reached the maximum webhook limit (15). "
+                "Please remove an unused webhook and try again."
+            ) from error
+
+        logger.exception(
+            "[Promote Panel] Failed to replace channel webhook."
+        )
+        raise
 
     bot_user = bot.user
 
-    message = await webhook.send(
-        view=PromoteView(),
-        username=bot_user.name if bot_user else "GrowLink",
-        avatar_url=(
-            bot_user.display_avatar.url
-            if bot_user
-            else discord.utils.MISSING
-        ),
-        allowed_mentions=discord.AllowedMentions.none(),
-        wait=True,
-    )
+    try:
+        message = await webhook.send(
+            view=PromoteView(),
+            username=bot_user.name if bot_user else "GrowLink",
+            avatar_url=(
+                bot_user.display_avatar.url
+                if bot_user
+                else discord.utils.MISSING
+            ),
+            allowed_mentions=discord.AllowedMentions.none(),
+            wait=True,
+        )
+    except discord.HTTPException:
+        logger.exception(
+            "[Promote Panel] Failed to send Promote panel."
+        )
+        raise
 
-    await upsert_setup(
-        guild_id=guild.id,
-        channel_key=PROMOTE_CHANNEL_KEY,
-        channel_id=channel.id,
-        panel_message=message.id,
-    )
+    try:
+        await upsert_setup(
+            guild_id=guild.id,
+            channel_key=PROMOTE_CHANNEL_KEY,
+            channel_id=channel.id,
+            panel_message=message.id,
+        )
+    except Exception:
+        logger.exception(
+            "[Promote Panel] Failed to save setup."
+        )
+        raise
 
     return message
