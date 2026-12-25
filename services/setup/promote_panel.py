@@ -80,7 +80,7 @@ async def create_promote_panel(
         WebhookLimitReached,
         WebhookPermissionError,
     ):
-        logger.exception(
+        logger.error(
             "[Promote Panel] Permanent webhook setup failure."
         )
 
@@ -106,7 +106,7 @@ async def create_promote_panel(
         )
 
     except discord.Forbidden as error:
-        logger.exception(
+        logger.error(
             "[Promote Panel] Permission denied while sending panel."
         )
 
@@ -120,7 +120,7 @@ async def create_promote_panel(
         ) from error
 
     except discord.HTTPException as error:
-        logger.exception(
+        logger.error(
             "[Promote Panel] Failed to send Promote panel."
         )
         raise WebhookSendError(
@@ -135,7 +135,7 @@ async def create_promote_panel(
             panel_message=message.id,
         )
     except Exception:
-        logger.exception(
+        logger.error(
             "[Promote Panel] Failed to save setup."
         )
         raise

@@ -202,7 +202,7 @@ class Setup(commands.Cog):
             )
 
         except Exception as error:
-            logger.exception("[Setup Promote] Failed.")
+            logger.error("[Setup Promote] Failed.")
 
             await self.send_result(
                 interaction,
