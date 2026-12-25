@@ -4,3 +4,18 @@ class WebhookLimitReached(Exception):
             "This channel has reached the maximum webhook limit (15). "
             "Please remove an unused webhook and try again."
         )
+
+
+class WebhookPermissionError(Exception):
+    def __init__(self, message: str):
+        super().__init__(message)
+
+
+class WebhookDeleteError(Exception):
+    def __init__(self, message: str):
+        super().__init__(message)
+
+
+class WebhookSendError(Exception):
+    def __init__(self, message: str):
+        super().__init__(message)

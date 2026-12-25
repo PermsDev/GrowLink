@@ -3,13 +3,20 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-from config.constants import PROMOTE_CHANNEL_KEY
+from config.constants import (
+    PROMOTE_CHANNEL_KEY,
+    FEATURE_PROMOTION,
+)
 from database.growlink.setup_manager import (
     get_setup,
     upsert_setup,
 )
-from database.growlink.webhook_manager import (
-    replace_channel_webhook,
+from database.growlink.feature_manager import deactivate_feature
+from database.growlink.webhook_manager import replace_channel_webhook
+from utils.exceptions import (
+    WebhookLimitReached,
+    WebhookPermissionError,
+    WebhookSendError,
 )
 from views.commands.promote.promote_view import PromoteView
 
@@ -63,28 +70,23 @@ async def create_promote_panel(
                 ):
                     pass
 
-    # Menambahkan try-except untuk menangani kemungkinan kegagalan saat mengganti webhook saluran
     try:
         webhook = await replace_channel_webhook(
             bot=bot,
             channel=channel,
         )
 
-    except discord.HTTPException as error:
-        if error.code == 30007:
-            logger.error(
-                "[Promote Panel] Channel has reached the maximum "
-                "webhook limit (15). Channel ID: %s",
-                channel.id,
-            )
-
-            raise RuntimeError(
-                "This channel has reached the maximum webhook limit (15). "
-                "Please remove an unused webhook and try again."
-            ) from error
-
+    except (
+        WebhookLimitReached,
+        WebhookPermissionError,
+    ):
         logger.exception(
-            "[Promote Panel] Failed to replace channel webhook."
+            "[Promote Panel] Permanent webhook setup failure."
+        )
+
+        await deactivate_feature(
+            guild_id=guild.id,
+            feature_type=FEATURE_PROMOTION,
         )
         raise
 
@@ -102,11 +104,28 @@ async def create_promote_panel(
             allowed_mentions=discord.AllowedMentions.none(),
             wait=True,
         )
-    except discord.HTTPException:
+
+    except discord.Forbidden as error:
+        logger.exception(
+            "[Promote Panel] Permission denied while sending panel."
+        )
+
+        await deactivate_feature(
+            guild_id=guild.id,
+            feature_type=FEATURE_PROMOTION,
+        )
+
+        raise WebhookSendError(
+            "Failed to send the Promote panel through the webhook."
+        ) from error
+
+    except discord.HTTPException as error:
         logger.exception(
             "[Promote Panel] Failed to send Promote panel."
         )
-        raise
+        raise WebhookSendError(
+            "Discord encountered an error while sending the Promote panel."
+        ) from error
 
     try:
         await upsert_setup(

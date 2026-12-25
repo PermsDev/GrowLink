@@ -1,7 +1,7 @@
+
 import discord
 import logging
 
-logger = logging.getLogger(__name__)
 from discord import app_commands
 from discord.ext import commands
 
@@ -16,8 +16,12 @@ from services.setup.promote_panel import create_promote_panel
 
 from database.growlink.role_manager import upsert_role
 from database.growlink.feature_manager import set_feature_active
+
 from utils.error_handler import get_error_message
 from utils.exceptions import WebhookLimitReached
+
+
+logger = logging.getLogger(__name__)
 
 
 class SetupGroup(app_commands.Group):
@@ -67,10 +71,7 @@ class Setup(commands.Cog):
             )
             return True
 
-        except discord.NotFound:
-            return False
-
-        except discord.HTTPException:
+        except (discord.NotFound, discord.HTTPException):
             return False
 
     async def send_result(
@@ -85,8 +86,13 @@ class Setup(commands.Cog):
                 embed=None,
                 view=None,
             )
+
         except discord.HTTPException:
-            pass
+            logger.warning(
+                "[Setup %s] Failed to update interaction response.",
+                command_name,
+                exc_info=True,
+            )
 
     @setup_group.command(
         name="intro",
@@ -135,11 +141,12 @@ class Setup(commands.Cog):
                 "Intro",
             )
 
-        except Exception:
+        except Exception as error:
+            logger.exception("[Setup Intro] Failed.")
+
             await self.send_result(
                 interaction,
-                "❌ Failed to create the Introduction panel. "
-                "Check the bot logs.",
+                get_error_message(error),
                 "Intro",
             )
 
@@ -164,15 +171,11 @@ class Setup(commands.Cog):
             return
 
         try:
-            print("[Promote] Creating panel...")
-
             await create_promote_panel(
                 bot=interaction.client,
                 guild=interaction.guild,
                 channel=channel,
             )
-
-            print("[Promote] Activating feature...")
 
             await set_feature_active(
                 guild_id=interaction.guild.id,
@@ -180,14 +183,12 @@ class Setup(commands.Cog):
                 active=True,
             )
 
-            print("[Promote] Sending success response...")
-
             await self.send_result(
                 interaction,
                 f"✅ Promote panel created in {channel.mention}.",
                 "Promote",
             )
-            
+
         except WebhookLimitReached as error:
             logger.warning(
                 "[Setup Promote] %s",
@@ -208,6 +209,7 @@ class Setup(commands.Cog):
                 get_error_message(error),
                 "Promote",
             )
+
 
 async def setup(bot: commands.Bot):
     await bot.add_cog(Setup(bot))
