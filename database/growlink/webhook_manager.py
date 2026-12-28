@@ -79,8 +79,11 @@ async def create_channel_webhook(
 
     except discord.Forbidden as error:
         raise WebhookPermissionError(
-            "The bot needs the Manage Webhooks permission "
-            "to create a webhook."
+            "Unable to Create Webhook\n\n"
+            "GrowLink cannot create a webhook because this channel "
+            "may be denying the bot's Manage Webhooks permission.\n\n"
+            "Please check the channel permissions and allow GrowLink "
+            "to manage webhooks."
         ) from error
 
     except discord.HTTPException as error:

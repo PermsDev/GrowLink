@@ -11,6 +11,8 @@ __pycache__/
 # Archives
 *.zip
 
+tes.py
+
 # Folders
 tests/
 backup/
