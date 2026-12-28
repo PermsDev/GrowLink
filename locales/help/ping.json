@@ -8,9 +8,12 @@
       "usage": [
         "/ping"
       ],
-      "permissions": [
-        "Public"
-      ],
+      "permissions": {
+        "user": [
+          "Public"
+        ],
+        "bot": []
+      },
       "examples": [
         {
           "command": "/ping",
@@ -25,9 +28,12 @@
       "usage": [
         "/ping"
       ],
-      "permissions": [
-        "Public"
-      ],
+      "permissions": {
+        "user": [
+          "Public"
+        ],
+        "bot": []
+      },
       "examples": [
         {
           "command": "/ping",

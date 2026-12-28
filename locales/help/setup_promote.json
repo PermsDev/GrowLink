@@ -1,4 +1,3 @@
-
 {
     "name": "setup promote",
     "translations": {
@@ -15,9 +14,18 @@
             "usage": [
                 "`/setup promote` channel: `<channel>`"
             ],
-            "permissions": [
-                "Administrator"
-            ],
+            "permissions": {
+                "user": [
+                    "Administrator"
+                ],
+                "bot": [
+                    "View Channel",
+                    "Manage Webhooks",
+                    "Send Messages",
+                    "Read Message History",
+                    "Manage Messages"
+                ]
+            },
             "examples": [
                 {
                     "command": "`/setup promote` channel: `#promotion`",
@@ -38,9 +46,18 @@
             "usage": [
                 "`/setup promote` channel: `<channel>`"
             ],
-            "permissions": [
-                "Administrator"
-            ],
+            "permissions": {
+                "user": [
+                    "Administrator"
+                ],
+                "bot": [
+                    "View Channel",
+                    "Manage Webhooks",
+                    "Send Messages",
+                    "Read Message History",
+                    "Manage Messages"
+                ]
+            },
             "examples": [
                 {
                     "command": "`/setup promote` channel: `#promotion`",

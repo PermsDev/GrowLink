@@ -13,6 +13,8 @@ class HelpView(discord.ui.LayoutView):
         "options": "Options",
         "usage": "Usage",
         "permissions": "Permissions",
+        "user_permissions": "User Permissions",
+        "bot_permissions": "Bot Permissions",
         "examples": "Examples",
         "required": "Required",
         "optional": "Optional",
@@ -72,6 +74,44 @@ class HelpView(discord.ui.LayoutView):
             view=self
         )
 
+    def _format_permissions(self, permissions):
+        if isinstance(permissions, list):
+            if not permissions:
+                return None
+
+            return "\n".join(
+                f"- {permission}"
+                for permission in permissions
+            )
+
+        if not isinstance(permissions, dict):
+            return None
+
+        user_permissions = permissions.get("user", [])
+        bot_permissions = permissions.get("bot", [])
+
+        sections = []
+
+        if user_permissions:
+            sections.append(
+                f"**{self.LABELS['user_permissions']}**\n"
+                + "\n".join(
+                    f"- {permission}"
+                    for permission in user_permissions
+                )
+            )
+
+        if bot_permissions:
+            sections.append(
+                f"**{self.LABELS['bot_permissions']}**\n"
+                + "\n".join(
+                    f"- {permission}"
+                    for permission in bot_permissions
+                )
+            )
+
+        return "\n\n".join(sections) if sections else None
+
     def _build(self):
         self.clear_items()
 
@@ -96,13 +136,14 @@ class HelpView(discord.ui.LayoutView):
                     f"{labels['undocumented_details']}"
                 )
             )
+
         else:
             name = self.help_data.get("name", self.command)
             description = self.get_text("description", "")
             details = self.get_text("details", "")
             options = self.get_text("options", [])
             usage = self.get_text("usage", [])
-            permissions = self.get_text("permissions", [])
+            permissions = self.get_text("permissions", {})
             examples = self.get_text("examples", [])
 
             container.add_item(
@@ -159,12 +200,11 @@ class HelpView(discord.ui.LayoutView):
                     )
                 )
 
-            if permissions:
-                permissions_text = "\n".join(
-                    f"- {permission}"
-                    for permission in permissions
-                )
+            permissions_text = self._format_permissions(
+                permissions
+            )
 
+            if permissions_text:
                 container.add_item(
                     discord.ui.Separator()
                 )

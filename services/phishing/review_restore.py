@@ -66,6 +66,6 @@ async def restore_phishing_review_views(
 
         restored += 1
 
-    print(
-        f"Phishing review views restored: {restored}"
-    )
+    # print(
+    #     f"Phishing review views restored: {restored}"
+    # )

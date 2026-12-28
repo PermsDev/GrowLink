@@ -42,6 +42,8 @@ from views.moderation.timeout_view import RemoveTimeoutButton
 from views.commands.introduction.introduction_view import IntroductionView
 from views.commands.promote.promote_view import PromoteView, PromoteViews
 from views.commands.promote.promotion.dm_user.dm_user_button import PromoteDMUserButton
+from utils.logger import setup_logger
+
 
 # ======================
 # ENVIRONMENT
@@ -55,11 +57,7 @@ if not DISCORD_TOKEN:
 # ======================
 # LOGGING
 # ======================
-
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
-)
+setup_logger()
 
 class DiscordReconnectFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
@@ -105,12 +103,10 @@ class GrowLink(commands.Bot):
         self.api_task = None
 
     async def setup_hook(self):
-        logger.info("Memulai setup GrowLink...")
-
         try:
             await init_databases()
             self._databases_initialized = True
-            logger.info("Database berhasil diinisialisasi.")
+
             await reload_emojis()
             await load_cogs(self)
             await sync_commands(self)
@@ -118,10 +114,7 @@ class GrowLink(commands.Bot):
             self.add_view(IntroductionView())
             PromoteViews.register(self)
             
-            self.add_dynamic_items(
-                RemoveTimeoutButton,
-                PromoteDMUserButton
-            )
+            self.add_dynamic_items( RemoveTimeoutButton, PromoteDMUserButton )
 
             # Restore review views
             await restore_phishing_review_views(self)
@@ -152,7 +145,7 @@ class GrowLink(commands.Bot):
             name="growlink-api-server",
         )
 
-        logger.info("GrowLink Internal API started on port 8766.")
+        logger.info(f"GrowLink Internal API started on port {config.port}.")
 
     async def close(self):
         logger.info("Menutup GrowLink...")
@@ -222,8 +215,6 @@ async def on_ready():
         await sync_bot_guilds(bot)
         await sync_guild_keys(bot)
         await sync_all_members(bot)
-
-        logger.info("Sinkronisasi guild dan member selesai.")
 
     except Exception:
         logger.exception("Gagal saat sinkronisasi guild/member.")
@@ -339,4 +330,5 @@ if __name__ == "__main__":
     bot.run(
         DISCORD_TOKEN,
         log_level=logging.INFO,
+        log_handler=None
     )

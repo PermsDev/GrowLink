@@ -1,0 +1,41 @@
+{
+    "name": "clash information",
+    "translations": {
+        "en": {
+            "description": "View information about Growtopia Clash events.",
+            "details": "This command displays information about Growtopia Clash events.\n\nIt provides an overview of the available Clash categories and their corresponding information.\n\nUse the category selector to browse the available Clash information.",
+            "options": [],
+            "usage": [
+                "/clash information"
+            ],
+            "permissions": {
+                "user": ["Public"],
+                "bot": []
+            },
+            "examples": [
+                {
+                    "command": "/clash information",
+                    "description": "View information about the available Growtopia Clash categories."
+                }
+            ]
+        },
+        "id": {
+            "description": "Melihat informasi mengenai event Growtopia Clash.",
+            "details": "Command ini menampilkan informasi mengenai event Growtopia Clash.\n\nCommand ini menyediakan gambaran umum mengenai kategori Clash yang tersedia beserta informasi terkait masing-masing kategori.\n\nGunakan pemilih kategori untuk melihat informasi Clash yang tersedia.",
+            "options": [],
+            "usage": [
+                "/clash information"
+            ],
+            "permissions": {
+                "user": ["Public"],
+                "bot": []
+            },
+            "examples": [
+                {
+                    "command": "/clash information",
+                    "description": "Melihat informasi mengenai kategori Growtopia Clash yang tersedia."
+                }
+            ]
+        }
+    }
+}

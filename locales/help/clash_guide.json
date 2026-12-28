@@ -1,0 +1,41 @@
+{
+    "name": "clash guide",
+    "translations": {
+        "en": {
+            "description": "View the Growtopia Clash Guide.",
+            "details": "This command displays the guide for Growtopia Clash events.\n\nThe guide provides information about the available Clash categories and explains the requirements and mechanics involved in participating.\n\nUse the category selector to browse the available Clash guides.",
+            "options": [],
+            "usage": [
+                "/clash guide"
+            ],
+            "permissions": {
+                "user": ["Public"],
+                "bot": []
+            },
+            "examples": [
+                {
+                    "command": "/clash guide",
+                    "description": "View the available Growtopia Clash guides."
+                }
+            ]
+        },
+        "id": {
+            "description": "Melihat panduan Growtopia Clash.",
+            "details": "Command ini menampilkan panduan untuk event Growtopia Clash.\n\nPanduan ini menyediakan informasi mengenai kategori Clash yang tersedia serta menjelaskan persyaratan dan mekanisme yang berkaitan dengan partisipasi.\n\nGunakan pemilih kategori untuk melihat panduan Clash yang tersedia.",
+            "options": [],
+            "usage": [
+                "/clash guide"
+            ],
+            "permissions": {
+                "user": ["Public"],
+                "bot": []
+            },
+            "examples": [
+                {
+                    "command": "/clash guide",
+                    "description": "Melihat panduan Growtopia Clash yang tersedia."
+                }
+            ]
+        }
+    }
+}

@@ -7,3 +7,4 @@ aiohttp
 PyNaCl
 fastapi
 uvicorn
+colorlog

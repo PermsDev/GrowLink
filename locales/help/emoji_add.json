@@ -1,0 +1,63 @@
+{
+    "name": "emoji add",
+    "translations": {
+        "en": {
+            "description": "Submit a new custom emoji for review.",
+            "details": "This command allows you to submit a new custom emoji to GrowLink for review.\n\nSubmitted emojis are sent to the designated review channel, where administrators can review and approve or reject the submission.\n\nThe emoji name must contain 2–32 characters and can only include letters, numbers, and underscores.\n\nThe uploaded image must not exceed 256 KiB and must use one of the supported formats: PNG, JPEG, GIF, WEBP, or AVIF.\n\nSubmitting an emoji does not guarantee its approval or addition to GrowLink.",
+            "options": [
+                {
+                    "name": "name",
+                    "description": "The name to assign to the emoji.",
+                    "required": true
+                },
+                {
+                    "name": "image",
+                    "description": "The image file to submit for review.",
+                    "required": true
+                }
+            ],
+            "usage": [
+                "/emoji add <name> <image>"
+            ],
+            "permissions": {
+                "user": ["Public"],
+                "bot": []
+            },
+            "examples": [
+                {
+                    "command": "/emoji add name:Dirt image:dirt.png",
+                    "description": "Submit a new emoji named Dirt for review."
+                }
+            ]
+        },
+        "id": {
+            "description": "Mengirim custom emoji baru untuk ditinjau.",
+            "details": "Command ini memungkinkan kamu mengirim custom emoji baru ke GrowLink untuk ditinjau.\n\nEmoji yang dikirim akan diteruskan ke channel review yang telah ditentukan. Administrator dapat memeriksa dan menyetujui atau menolak pengajuan tersebut.\n\nNama emoji harus terdiri dari 2–32 karakter dan hanya boleh menggunakan huruf, angka, serta garis bawah (_).\n\nUkuran gambar tidak boleh melebihi 256 KiB dan harus menggunakan salah satu format yang didukung: PNG, JPEG, GIF, WEBP, atau AVIF.\n\nMengirim emoji tidak menjamin bahwa emoji tersebut akan disetujui atau ditambahkan ke GrowLink.",
+            "options": [
+                {
+                    "name": "name",
+                    "description": "Nama yang akan digunakan untuk emoji.",
+                    "required": true
+                },
+                {
+                    "name": "image",
+                    "description": "File gambar yang akan dikirim untuk ditinjau.",
+                    "required": true
+                }
+            ],
+            "usage": [
+                "/emoji add <name> <image>"
+            ],
+            "permissions": {
+                "user": ["Public"],
+                "bot": []
+            },
+            "examples": [
+                {
+                    "command": "/emoji add name:Dirt image:dirt.png",
+                    "description": "Mengirim emoji baru bernama Dirt untuk ditinjau."
+                }
+            ]
+        }
+    }
+}

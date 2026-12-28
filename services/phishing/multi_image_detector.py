@@ -28,7 +28,7 @@ from utils.moderation.delete_message import delete_message
 from utils.moderation.timeout import timeout_member
 
 
-logger = logging.getLogger("growlink")
+logger = logging.getLogger(__name__)
 
 PHISHING_THRESHOLD = 80.0
 
