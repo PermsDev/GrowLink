@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from services.api.Inbound import clash
+from services.api.Inbound.routes import clash
 
 
 def create_api(bot):

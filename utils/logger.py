@@ -1,7 +1,21 @@
-# logger for Terminal output
+# Logger for Terminal output
 
 import logging
 import colorlog
+
+
+# Custom logging levels
+FAILED = 35
+
+logging.addLevelName(FAILED, "FAILED")
+
+
+def failed(self, message, *args, **kwargs):
+    if self.isEnabledFor(FAILED):
+        self._log(FAILED, message, args, **kwargs)
+
+
+logging.Logger.failed = failed
 
 
 def setup_logger():
@@ -13,8 +27,10 @@ def setup_logger():
             datefmt="%Y-%m-%d %H:%M:%S",
             log_colors={
                 "DEBUG": "cyan",
-                "INFO": "green",
+                "INFO": "blue",
+                "SUCCESS": "green",
                 "WARNING": "yellow",
+                "FAILED": "fg_208",
                 "ERROR": "red",
                 "CRITICAL": "bold_red",
             }

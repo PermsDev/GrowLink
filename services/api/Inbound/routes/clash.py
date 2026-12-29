@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from config.paths import RAINBOW_LINE_PATH
-from services.api.dependencies import verify_internal_api_token
+from services.api.Inbound.dependencies import verify_internal_api_token
 
 from database.growlink.delete_queue_manager import (
     get_delete_queue_by_key,

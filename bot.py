@@ -1,55 +1,53 @@
+# Standard library imports
 import asyncio
 import logging
 
+# Third-party Libraries
 import discord
 from discord.ext import commands
-import os
-import uvicorn
 
-from services.api.server import create_api
+# Configuration
+from config.settings import DISCORD_TOKEN
 
+# Database imports
+from database.database import init_databases, close_databases
+
+# Cores imports
+from core.cache_initializer import initialize_caches
 from core.loader import load_cogs
 from core.presence import set_bot_presence
 from core.sync import sync_commands
 
-from database.database import (
-    init_databases,
-    close_databases,
-)
-
-from database.growlink.emoji_manager import reload_emojis
+# Events
 from events.guild.guild_join import handle_guild_join
 from events.guild.guild_remove import handle_guild_remove
 from events.member.member_join import handle_member_join
 from events.message.message_create import handle_message_create
 
+# Services imports
+from services.api.Inbound.manager import InternalAPIServer
 from services.bots.bot_guild_sync import sync_bot_guilds
 from services.bots.guild_key_sync import sync_guild_keys
-from services.bots.user_sync import (
-    sync_all_members,
-    sync_guild_members,
-)
-
+from services.bots.user_sync import sync_all_members, sync_guild_members
 from services.phishing.review_restore import restore_phishing_review_views
 
+# Utils imports
 from utils.moderation.delete_scheduler import delete_checker
-from views.phishing.phishing_database_review_view import (
-    PhishingDatabaseReviewView,
-)
-
-from views.components.emoji.review.review_view import EmojiReviewView
-from views.moderation.timeout_view import RemoveTimeoutButton
-from views.commands.introduction.introduction_view import IntroductionView
-from views.commands.promote.promote_view import PromoteView, PromoteViews
-from views.commands.promote.promotion.dm_user.dm_user_button import PromoteDMUserButton
 from utils.logger import setup_logger
 
+# Views imports
+from views.phishing.phishing_database_review_view import PhishingDatabaseReviewView
+from views.components.emoji.review.review_view import EmojiReviewView
+from views.commands.introduction.introduction_view import IntroductionView
+from views.commands.promote.promote_view import PromoteViews
+
+from views.moderation.timeout_view import RemoveTimeoutButton
+from views.commands.promote.promotion.dm_user.dm_user_button import PromoteDMUserButton
 
 # ======================
 # ENVIRONMENT
 # ======================
 
-from config.settings import DISCORD_TOKEN
 if not DISCORD_TOKEN:
     raise RuntimeError("DISCORD_TOKEN tidak ditemukan. Periksa file .env.")
 
@@ -95,19 +93,20 @@ intents.message_content = True
 # ======================
 
 class GrowLink(commands.Bot):
+    
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        
         self.delete_task = None
         self._databases_initialized = False
-        self.api_server = None
-        self.api_task = None
+        self.api = InternalAPIServer(self)
 
     async def setup_hook(self):
         try:
             await init_databases()
             self._databases_initialized = True
 
-            await reload_emojis()
+            await initialize_caches()
             await load_cogs(self)
             await sync_commands(self)
 
@@ -118,60 +117,47 @@ class GrowLink(commands.Bot):
 
             # Restore review views
             await restore_phishing_review_views(self)
-            self.add_view(PhishingDatabaseReviewView())       
+            self.add_view(PhishingDatabaseReviewView())
             self.add_view(EmojiReviewView(self))
-            
-            await self.start_api()
+
+            await self.api.start()
 
         except Exception:
             logger.exception("Terjadi kesalahan saat setup GrowLink.")
             raise
-        
-    async def start_api(self):
-        app = create_api(self)
-
-        config = uvicorn.Config(
-            app,
-            host="0.0.0.0",
-            port=int(os.getenv("INTERNAL_API_PORT", "8766")),
-            log_level="warning",
-            access_log=False,
-        )
-
-        self.api_server = uvicorn.Server(config)
-
-        self.api_task = asyncio.create_task(
-            self.api_server.serve(),
-            name="growlink-api-server",
-        )
-
-        logger.info(f"GrowLink Internal API started on port {config.port}.")
 
     async def close(self):
+        logger.info("=" * 40)
         logger.info("Menutup GrowLink...")
-        
-        # Stop Internal API
-        if self.api_server is not None:
-            self.api_server.should_exit = True
 
+        # Stop Internal API first
+        await self.api.stop()
+
+        # Stop delete checker
         if self.delete_task is not None and not self.delete_task.done():
             self.delete_task.cancel()
 
-            try:
-                await self.delete_task
-            except asyncio.CancelledError:
-                pass
-            except Exception:
-                logger.exception("Kesalahan saat menghentikan delete checker.")
+            await asyncio.gather(
+                self.delete_task,
+                return_exceptions=True,
+            )
 
+        # Close Discord connection
+        await super().close()
+
+        # Close database connections last
         if self._databases_initialized:
             try:
                 await close_databases()
+                self._databases_initialized = False
+
                 logger.info("Koneksi database ditutup.")
+
             except Exception:
                 logger.exception("Gagal menutup koneksi database.")
+                
+        logger.info("=" * 40)
 
-        await super().close()
 
 
 # ======================
@@ -183,8 +169,6 @@ bot = GrowLink(
     intents=intents,
 )
 
-_ready_synced = False
-
 
 # ======================
 # READY EVENT
@@ -192,7 +176,6 @@ _ready_synced = False
 
 @bot.event
 async def on_ready():
-    global _ready_synced
 
     logger.info("=" * 40)
     logger.info("GrowLink online sebagai: %s", bot.user)
@@ -200,33 +183,35 @@ async def on_ready():
     logger.info("discord.py version: %s", discord.__version__)
     logger.info("=" * 40)
 
-    try:
-        await set_bot_presence(bot)
-    except Exception:
-        logger.exception("Gagal memperbarui presence bot.")
+    # Update bot presence
+    await set_bot_presence(bot)
 
-    if _ready_synced:
-        logger.info("Inisialisasi on_ready sudah dilakukan sebelumnya.")
-        return
+    # Synchronize Discord data with database
+    await sync_bot_guilds(bot)
+    await sync_guild_keys(bot)
+    await sync_all_members(bot)
 
-    _ready_synced = True
-
-    try:
-        await sync_bot_guilds(bot)
-        await sync_guild_keys(bot)
-        await sync_all_members(bot)
-
-    except Exception:
-        logger.exception("Gagal saat sinkronisasi guild/member.")
-        _ready_synced = False
-        return
-
+    # Start delete checker
     if bot.delete_task is None or bot.delete_task.done():
         bot.delete_task = asyncio.create_task(
             delete_checker(bot),
             name="growlink-delete-checker",
         )
-        logger.info("Delete checker dimulai.")
+        # logger.info("Delete checker dimulai.")
+
+
+# ======================
+# RESUMED EVENT
+# ======================
+
+@bot.event
+async def on_resumed():
+    logger.info("GrowLink successfully reconnected to Discord Gateway.")
+    
+    await sync_bot_guilds(bot)
+    await sync_guild_keys(bot)
+    await sync_all_members(bot)
+
 
 # ======================
 # GUILD EVENTS
@@ -249,7 +234,6 @@ async def on_guild_join(guild: discord.Guild):
             guild.name,
             guild.id,
         )
-
 
 @bot.event
 async def on_guild_remove(guild: discord.Guild):

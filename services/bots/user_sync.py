@@ -1,62 +1,61 @@
+import logging
+
 import discord
 
-from database.main.user.user_manager import (
-    ensure_users_exist
-)
+from database.main.user.user_manager import ensure_users_exist
+
+
+logger = logging.getLogger(__name__)
 
 
 # ==================================================
 # SYNC ONE GUILD
 # ==================================================
-
 async def sync_guild_members(
-    guild: discord.Guild
-):
-    """
-    Menambahkan seluruh member guild ke user_db.
+    guild: discord.Guild,
+) -> bool:
+    try:
+        user_ids = [
+            member.id
+            for member in guild.members
+            if not member.bot
+        ]
 
-    Hanya menyimpan:
-        user_id
+        if user_ids:
+            await ensure_users_exist(user_ids)
 
-    Data lain seperti:
-        nickname
-        guild_id
-        joined_at
+        return True
 
-    tidak disentuh di service ini.
-    """
-
-    if not guild.members:
-        return
-
-    user_ids = [
-        member.id
-        for member in guild.members
-        if not member.bot
-    ]
-
-    if not user_ids:
-        return
-
-    await ensure_users_exist(user_ids)
+    except Exception:
+        logger.exception(
+            "[Sync] Gagal menyinkronkan members guild: %s (%s).",
+            guild.name,
+            guild.id,
+        )
+        return False
 
 
 # ==================================================
 # SYNC ALL GUILDS
 # ==================================================
 
-async def sync_all_members(
-    bot: discord.Client
-):
-    """
-    Sinkronisasi seluruh member dari semua guild
-    tempat bot berada.
-
-    Hanya user_id yang dimasukkan ke user_db.
-    """
-    
-    # print(f"[SYNC ALL MEMBERS] {bot.user.name} ({bot.user.id})")
+async def sync_all_members(bot: discord.Client):
+    successful = 0
+    failed_guilds = []
 
     for guild in bot.guilds:
+        if await sync_guild_members(guild):
+            successful += 1
+        else:
+            failed_guilds.append(f"{guild.name} ({guild.id})")
 
-        await sync_guild_members(guild)
+    if failed_guilds:
+        logger.warning(
+            "[Sync] Member synchronization incomplete. "
+            "Successful: %s | Failed: %s | Total: %s. "
+            "Failed Guilds: %s",
+            successful,
+            len(failed_guilds),
+            len(bot.guilds),
+            ", ".join(failed_guilds),
+        )
