@@ -81,7 +81,7 @@ async def create_channel_webhook(
         raise WebhookPermissionError(
             "Unable to Create Webhook\n\n"
             "GrowLink cannot create a webhook because this channel "
-            "may be denying the bot's **Manage Webhooks** permission.\n\n"
+            "may be denying the bot's **Manage Webhooks** permission.\n"
             "Please check the channel permissions and allow GrowLink "
             "to manage webhooks."
         ) from error

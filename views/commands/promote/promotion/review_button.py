@@ -3,6 +3,7 @@ import logging
 import discord
 
 from config.constants import FEATURE_PROMOTION, PROMOTE_CHANNEL_KEY
+from database.growlink.emoji_manager import get_emoji
 from database.growlink.feature_manager import (
     get_active_feature_guild_ids,
     deactivate_feature,
@@ -64,7 +65,7 @@ async def handle_webhook_failure(
         return
 
     status = (
-        "The Promote feature has been disabled for this server."
+        f"{get_emoji('warning')} The Promote feature has been disabled for this server. Please contact an administrator to re-enable it."
         if disabled
         else "GrowLink could not automatically disable the Promote feature. "
              "Please contact an administrator."
@@ -190,7 +191,7 @@ class SubmitPromotionButton(discord.ui.Button):
                     )
 
                     if channel_id is None:
-                        logger.warning(
+                        logger.failed(
                             "Promotion channel is not configured "
                             "for guild %s. Disabling Promote.",
                             guild_id,
@@ -224,9 +225,8 @@ class SubmitPromotionButton(discord.ui.Button):
                             channel = await bot.fetch_channel(channel_id)
 
                         except discord.NotFound:
-                            logger.warning(
-                                "Promotion channel %s was deleted "
-                                "in guild %s.",
+                            logger.failed(
+                                "Promotion channel %s was deleted in guild %s.",
                                 channel_id,
                                 guild_id,
                             )
@@ -244,9 +244,8 @@ class SubmitPromotionButton(discord.ui.Button):
                             continue
 
                         except discord.Forbidden:
-                            logger.warning(
-                                "No permission to access promotion channel "
-                                "%s in guild %s.",
+                            logger.failed(
+                                "No permission to access promotion channel %s in guild %s.",
                                 channel_id,
                                 guild_id,
                             )
@@ -353,7 +352,7 @@ class SubmitPromotionButton(discord.ui.Button):
                     sent_count += 1
 
                 except WebhookLimitReached:
-                    logger.warning(
+                    logger.failed(
                         "Webhook limit reached in guild %s, channel %s.",
                         guild_id,
                         channel_id,
@@ -372,10 +371,10 @@ class SubmitPromotionButton(discord.ui.Button):
                     continue
 
                 except WebhookPermissionError as error:
-                    logger.warning(
-                        "Webhook permission failure in guild %s: %s",
+                    logger.failed(
+                        "Webhook permission failure in guild %s (%s).",
+                        guild.name,
                         guild_id,
-                        error,
                     )
 
                     await handle_webhook_failure(
@@ -383,15 +382,13 @@ class SubmitPromotionButton(discord.ui.Button):
                         channel=channel,
                         title="Webhook Permission Error",
                         description=(
-                            f"{error}\n\n"
-                            "Please check GrowLink's webhook permissions "
-                            "and the saved webhook access."
+                            f"{error}"
                         ),
                     )
                     continue
 
                 except WebhookSendError as error:
-                    logger.warning(
+                    logger.failed(
                         "Webhook delivery failure in guild %s: %s",
                         guild_id,
                         error,
