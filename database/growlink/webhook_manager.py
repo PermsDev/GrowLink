@@ -110,7 +110,7 @@ async def replace_channel_webhook(
 
         except discord.Forbidden as error:
             raise WebhookPermissionError(
-                "The bot needs the Manage Webhooks permission "
+                "The bot needs the **Manage Webhooks** permission "
                 "to access channel webhooks."
             ) from error
 

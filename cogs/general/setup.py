@@ -18,7 +18,7 @@ from database.growlink.role_manager import upsert_role
 from database.growlink.feature_manager import set_feature_active
 
 from utils.error_handler import get_error_message
-from utils.exceptions import WebhookLimitReached
+from utils.exceptions import WebhookLimitReached, WebhookPermissionError
 
 
 logger = logging.getLogger(__name__)
@@ -189,20 +189,13 @@ class Setup(commands.Cog):
                 "Promote",
             )
 
-        except WebhookLimitReached as error:
-            logger.warning(
-                "[Setup Promote] %s",
-                error,
-            )
-
-            await self.send_result(
-                interaction,
-                get_error_message(error),
-                "Promote",
-            )
+        except (WebhookLimitReached, WebhookPermissionError) as error:
+            await self.send_result(interaction, get_error_message(error), "Promote")
 
         except Exception as error:
-            logger.error("[Setup Promote] Failed.")
+            logger.exception(
+                "[Setup Promote] Failed."
+            )
 
             await self.send_result(
                 interaction,

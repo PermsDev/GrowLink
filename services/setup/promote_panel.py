@@ -76,12 +76,26 @@ async def create_promote_panel(
             channel=channel,
         )
 
-    except (
-        WebhookLimitReached,
-        WebhookPermissionError,
-    ):
-        logger.error(
-            "[Promote Panel] Permanent webhook setup failure."
+    except WebhookLimitReached:
+        logger.failed(
+            "Webhook limit (15) reached in guild %s (%s), channel %s.",
+            guild.name,
+            guild.id,
+            channel.id,
+        )
+
+        await deactivate_feature(
+            guild_id=guild.id,
+            feature_type=FEATURE_PROMOTION,
+        )
+        raise
+
+    except WebhookPermissionError:
+        logger.failed(
+            "Webhook permission denied in guild %s (%s), channel %s.",
+            guild.name,
+            guild.id,
+            channel.id,
         )
 
         await deactivate_feature(

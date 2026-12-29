@@ -3,6 +3,8 @@ import logging
 import discord
 import time
 
+from config.constants import FEATURE_PROMOTION
+from database.growlink.feature_manager import get_active_feature_guild_ids
 from views.commands.promote.utils import get_promotion_emoji
 from views.commands.promote.category_modal import PromoteCategoryModal
 
@@ -52,6 +54,21 @@ class PromoteSelect(discord.ui.Select):
         started = time.monotonic()
 
         try:
+            if interaction.guild is None:
+                return
+
+            active_guild_ids = await get_active_feature_guild_ids(
+                FEATURE_PROMOTION
+            )
+
+            if interaction.guild.id not in active_guild_ids:
+                await interaction.response.send_message(
+                    f"{get_promotion_emoji('warning')} The Promote feature has been disabled for this server. "
+                    "Please contact an administrator to re-enable it.",
+                    ephemeral=True,
+                )
+                return
+
             selected_value = self.values[0]
 
             modal = PromoteCategoryModal(
@@ -62,8 +79,8 @@ class PromoteSelect(discord.ui.Select):
 
         except discord.HTTPException:
             logger.exception(
-                f"[Promote] Failed after "
-                f"{time.monotonic() - started:.3f}s"
+                "[Promote] Failed after %.3fs",
+                time.monotonic() - started,
             )
 
 
