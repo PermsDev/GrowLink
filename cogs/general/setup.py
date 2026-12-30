@@ -11,14 +11,16 @@ from config.constants import (
     FEATURE_PROMOTION,
 )
 
-from services.setup.intro_panel import create_intro_panel
+from services.setup.intro_panel import create_intro_panel, get_higher_roles, get_roles_above_bot
 from services.setup.promote_panel import create_promote_panel
 
+from database.growlink.emoji_manager import get_emoji
 from database.growlink.role_manager import upsert_role
 from database.growlink.feature_manager import set_feature_active
 
 from utils.error_handler import get_error_message
-from utils.exceptions import WebhookLimitReached, WebhookPermissionError
+from utils.exceptions import WebhookLimitReached, WebhookPermissionError, IntroductionPermissionError
+from views.commands.introduction.role_hierarchy_view import RoleHierarchyView
 
 
 logger = logging.getLogger(__name__)
@@ -79,12 +81,14 @@ class Setup(commands.Cog):
         interaction: discord.Interaction,
         message: str,
         command_name: str,
+        view: discord.ui.View | None = None,
     ) -> None:
         try:
             await interaction.edit_original_response(
                 content=message,
                 embed=None,
-                view=None,
+                view=view,
+                allowed_mentions=discord.AllowedMentions.none(),
             )
 
         except discord.HTTPException:
@@ -94,6 +98,7 @@ class Setup(commands.Cog):
                 exc_info=True,
             )
 
+    
     @setup_group.command(
         name="intro",
         description="Create the Introduction panel.",
@@ -117,27 +122,70 @@ class Setup(commands.Cog):
             return
 
         try:
+            guild = interaction.guild
+
+            if not guild.chunked:
+                await guild.chunk(cache=True)
+
             await create_intro_panel(
-                guild=interaction.guild,
+                guild=guild,
                 channel=channel,
             )
 
             await set_feature_active(
-                guild_id=interaction.guild.id,
+                guild_id=guild.id,
                 feature_type=FEATURE_INTRODUCTION,
                 active=True,
             )
 
             if role is not None:
                 await upsert_role(
-                    guild_id=interaction.guild.id,
+                    guild_id=guild.id,
                     role_key=INTRO_ROLE_KEY,
                     role_id=role.id,
                 )
 
+            higher_role_count, higher_member_count = get_roles_above_bot(
+                guild
+            )
+
+            result = (
+                f"{get_emoji('check')} Introduction panel created in {channel.mention}."
+            )
+
+            view = None
+
+            if higher_role_count > 0:
+                bot_role = guild.me.top_role
+                higher_roles = get_higher_roles(guild)
+
+                result += (
+                    "\n\n"
+                    f"{get_emoji('warning')} **Role Hierarchy Warning**\n"
+                    "-# Ignore this warning if you intentionally want GrowLink to skip these members.\n"
+                    f"• Roles above GrowLink: **{higher_role_count}**\n"
+                    f"• Members affected: **{higher_member_count}**\n\n"
+                    "GrowLink cannot update the nicknames of these members because their highest role is above its role.\n"
+                    f"To fix this, move {bot_role.mention} above their highest roles in **Server Settings → Roles**."
+                )
+
+                view = RoleHierarchyView(
+                    roles=higher_roles,
+                    original_content=result,
+                    user_id=interaction.user.id,
+                )
+
             await self.send_result(
                 interaction,
-                f"✅ Introduction panel created in {channel.mention}.",
+                result,
+                "Intro",
+                view=view,
+            )
+
+        except IntroductionPermissionError as error:
+            await self.send_result(
+                interaction,
+                get_error_message(error),
                 "Intro",
             )
 
@@ -149,6 +197,7 @@ class Setup(commands.Cog):
                 get_error_message(error),
                 "Intro",
             )
+
 
     @setup_group.command(
         name="promote",

@@ -19,3 +19,9 @@ class WebhookDeleteError(Exception):
 class WebhookSendError(Exception):
     def __init__(self, message: str):
         super().__init__(message)
+        
+class IntroductionPermissionError(Exception):
+    def __init__(self, permissions: dict, bot_name: str):
+        self.permissions = permissions
+        self.bot_name = bot_name
+        super().__init__("Introduction permissions are incomplete.")

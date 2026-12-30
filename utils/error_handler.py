@@ -1,10 +1,12 @@
 import discord
 
+from database.growlink.emoji_manager import get_emoji
 from utils.exceptions import (
     WebhookLimitReached,
     WebhookPermissionError,
     WebhookDeleteError,
     WebhookSendError,
+    IntroductionPermissionError,
 )
 
 
@@ -34,7 +36,33 @@ def get_error_message(error: Exception) -> str:
             "❌ Discord encountered an error while processing "
             "this request. Please try again later."
         )
+        
+    if isinstance(error, IntroductionPermissionError):
+        permissions = []
 
+        for category, items in error.permissions.items():
+            permissions.append(f"**{category}:**")
+
+            for name, has_permission in items.items():
+                emoji = get_emoji("Check") if has_permission else get_emoji("Cross")
+                permissions.append(f"{emoji} {name}")
+
+                if (
+                    category == "Channel Permissions"
+                    and name == "View Channel"
+                    and not has_permission
+                ):
+                    permissions.append(
+                        f"-# Add the `@{error.bot_name}` role to this channel's "
+                        "permissions and enable `View Channel`.\n"
+                    )
+
+        return (
+            f"{get_emoji('warning')} **Introduction Setup Failed**\n\n"
+            + "\n".join(permissions)
+            + "\n\nPlease grant the missing permissions and try again."
+        )
+    
     return (
         "❌ An unexpected error occurred. "
         "Please check the bot logs."
