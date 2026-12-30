@@ -1,3 +1,6 @@
+import discord
+
+
 class WebhookLimitReached(Exception):
     def __init__(self):
         super().__init__(
@@ -21,7 +24,16 @@ class WebhookSendError(Exception):
         super().__init__(message)
         
 class IntroductionPermissionError(Exception):
-    def __init__(self, permissions: dict, bot_name: str):
+    def __init__(
+        self,
+        permissions: dict,
+        bot_name: str,
+        bot_role: discord.Role,
+        channel: discord.TextChannel,
+    ):
         self.permissions = permissions
         self.bot_name = bot_name
+        self.bot_role = bot_role
+        self.channel = channel
+
         super().__init__("Introduction permissions are incomplete.")

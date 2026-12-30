@@ -53,7 +53,7 @@ def get_error_message(error: Exception) -> str:
                     and not has_permission
                 ):
                     permissions.append(
-                        f"-# Add the `@{error.bot_name}` role to this channel's "
+                        f"-# Add {error.bot_role.mention} to {error.channel.mention}'s "
                         "permissions and enable `View Channel`.\n"
                     )
 

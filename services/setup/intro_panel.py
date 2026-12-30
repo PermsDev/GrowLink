@@ -42,6 +42,8 @@ async def create_intro_panel(
         raise IntroductionPermissionError(
             required_permissions,
             bot_name=bot_member.name,
+            bot_role=bot_member.top_role,
+            channel=channel,
         )
 
     await channel.set_permissions(
@@ -65,6 +67,8 @@ async def create_intro_panel(
         raise IntroductionPermissionError(
             channel_required_permissions,
             bot_name=bot_member.name,
+            bot_role=bot_member.top_role,
+            channel=channel,
         )
 
     previous_setup = await get_setup(
@@ -112,27 +116,6 @@ async def create_intro_panel(
                     pass
 
     return message
-
-
-# def get_roles_above_bot(guild: discord.Guild) -> tuple[int, int]:
-#     bot_role = guild.me.top_role
-
-#     higher_roles = [
-#         role
-#         for role in guild.roles
-#         if role > bot_role
-#         and not role.managed
-#     ]
-
-#     higher_members = {
-#         member.id
-#         for member in guild.members
-#         if member.id != guild.owner_id
-#         and not member.bot
-#         and member.top_role > bot_role
-#     }
-
-#     return len(higher_roles), len(higher_members)
 
 def get_higher_roles(guild: discord.Guild) -> list[discord.Role]:
     bot_role = guild.me.top_role
