@@ -1,3 +1,4 @@
+
 import discord
 import logging
 
@@ -17,6 +18,7 @@ from utils.exceptions import (
     WebhookLimitReached,
     WebhookPermissionError,
     WebhookSendError,
+    PromotePermissionError,
 )
 from views.commands.promote.promote_view import PromoteView
 
@@ -26,49 +28,67 @@ async def create_promote_panel(
     guild: discord.Guild,
     channel: discord.TextChannel,
 ) -> discord.Message:
+
     if channel.guild.id != guild.id:
         raise ValueError("Channel does not belong to this guild.")
+
+    bot_member = guild.me
+    guild_permissions = bot_member.guild_permissions
+    channel_permissions = channel.permissions_for(bot_member)
+
+    required_permissions = {
+        "Channel Permissions": {
+            "View Channel": channel_permissions.view_channel,
+        },
+        "Bot Permissions": {
+            "View Channel": guild_permissions.view_channel,
+            "Manage Webhooks": guild_permissions.manage_webhooks,
+            "Read Message History": guild_permissions.read_message_history,
+            "Manage Roles": guild_permissions.manage_roles,
+        },
+    }
+
+    if any(
+        not has_permission
+        for category in required_permissions.values()
+        for has_permission in category.values()
+    ):
+        raise PromotePermissionError(
+            required_permissions,
+            bot_role=bot_member.top_role,
+            channel=channel,
+        )
+
+    await channel.set_permissions(
+        bot_member.top_role,
+        view_channel=True,
+        send_messages=True,
+        manage_webhooks=True,
+        read_message_history=True,
+    )
+
+    channel_permissions = channel.permissions_for(bot_member)
+
+    channel_required_permissions = {
+        "Channel Permissions": {
+            "View Channel": channel_permissions.view_channel,
+            "Send Messages": channel_permissions.send_messages,
+            "Manage Webhooks": channel_permissions.manage_webhooks,
+            "Read Message History": channel_permissions.read_message_history,
+        },
+    }
+
+    if not all(channel_required_permissions["Channel Permissions"].values()):
+        raise PromotePermissionError(
+            channel_required_permissions,
+            bot_role=bot_member.top_role,
+            channel=channel,
+        )
 
     previous_setup = await get_setup(
         guild_id=guild.id,
         channel_key=PROMOTE_CHANNEL_KEY,
     )
-
-    if previous_setup is not None:
-        previous_channel_id = int(previous_setup["channel_id"])
-        previous_message_id = previous_setup["panel_message"]
-
-        if previous_message_id is not None:
-            previous_channel = guild.get_channel(previous_channel_id)
-
-            if previous_channel is None:
-                try:
-                    fetched_channel = await bot.fetch_channel(
-                        previous_channel_id
-                    )
-                    if (
-                        isinstance(fetched_channel, discord.TextChannel)
-                        and fetched_channel.guild.id == guild.id
-                    ):
-                        previous_channel = fetched_channel
-                except (
-                    discord.NotFound,
-                    discord.Forbidden,
-                ):
-                    previous_channel = None
-
-            if isinstance(previous_channel, discord.TextChannel):
-                try:
-                    previous_message = await previous_channel.fetch_message(
-                        int(previous_message_id)
-                    )
-                    await previous_message.delete()
-
-                except (
-                    discord.NotFound,
-                    discord.Forbidden,
-                ):
-                    pass
 
     try:
         webhook = await replace_channel_webhook(
@@ -77,8 +97,8 @@ async def create_promote_panel(
         )
 
     except WebhookLimitReached:
-        logger.failed(
-            "Webhook limit (15) reached in guild %s (%s), channel %s.",
+        logger.error(
+            "[Promote Panel] Webhook limit (15) reached in guild %s (%s), channel %s.",
             guild.name,
             guild.id,
             channel.id,
@@ -91,8 +111,8 @@ async def create_promote_panel(
         raise
 
     except WebhookPermissionError:
-        logger.failed(
-            "Webhook permission denied in guild %s (%s), channel %s.",
+        logger.error(
+            "[Promote Panel] Webhook permission denied in guild %s (%s), channel %s.",
             guild.name,
             guild.id,
             channel.id,
@@ -135,8 +155,10 @@ async def create_promote_panel(
 
     except discord.HTTPException as error:
         logger.error(
-            "[Promote Panel] Failed to send Promote panel."
+            "[Promote Panel] Failed to send Promote panel.",
+            exc_info=True,
         )
+
         raise WebhookSendError(
             "Discord encountered an error while sending the Promote panel."
         ) from error
@@ -148,10 +170,61 @@ async def create_promote_panel(
             channel_id=channel.id,
             panel_message=message.id,
         )
+
     except Exception:
-        logger.error(
+        logger.exception(
             "[Promote Panel] Failed to save setup."
         )
+
+        try:
+            await message.delete()
+        except discord.HTTPException:
+            pass
+
         raise
+
+    if previous_setup is not None:
+        previous_channel_id = int(previous_setup["channel_id"])
+        previous_message_id = previous_setup["panel_message"]
+
+        if previous_message_id is not None:
+            previous_channel = guild.get_channel(previous_channel_id)
+
+            if previous_channel is None:
+                try:
+                    fetched_channel = await bot.fetch_channel(
+                        previous_channel_id
+                    )
+
+                    if (
+                        isinstance(fetched_channel, discord.TextChannel)
+                        and fetched_channel.guild.id == guild.id
+                    ):
+                        previous_channel = fetched_channel
+
+                except (
+                    discord.NotFound,
+                    discord.Forbidden,
+                ):
+                    previous_channel = None
+
+            if isinstance(previous_channel, discord.TextChannel):
+                try:
+                    previous_message = await previous_channel.fetch_message(
+                        int(previous_message_id)
+                    )
+                    await previous_message.delete()
+
+                except (
+                    discord.NotFound,
+                    discord.Forbidden,
+                ):
+                    pass
+
+                except discord.HTTPException:
+                    logger.warning(
+                        "[Promote Panel] Failed to delete previous panel.",
+                        exc_info=True,
+                    )
 
     return message

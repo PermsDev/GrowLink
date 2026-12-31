@@ -19,7 +19,7 @@ from database.growlink.role_manager import upsert_role
 from database.growlink.feature_manager import set_feature_active
 
 from utils.error_handler import get_error_message
-from utils.exceptions import WebhookLimitReached, WebhookPermissionError, IntroductionPermissionError
+from utils.exceptions import WebhookLimitReached, WebhookPermissionError, IntroductionPermissionError, PromotePermissionError
 from views.commands.introduction.role_hierarchy_view import RoleHierarchyView
 
 
@@ -240,6 +240,13 @@ class Setup(commands.Cog):
 
         except (WebhookLimitReached, WebhookPermissionError) as error:
             await self.send_result(interaction, get_error_message(error), "Promote")
+            
+        except PromotePermissionError as error:
+            await self.send_result(
+                interaction,
+                get_error_message(error),
+                "Promote",
+            )
 
         except Exception as error:
             logger.exception(

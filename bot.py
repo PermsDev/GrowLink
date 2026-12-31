@@ -206,7 +206,7 @@ async def on_ready():
 
 @bot.event
 async def on_resumed():
-    logger.info("GrowLink successfully reconnected to Discord Gateway.")
+    # logger.info("GrowLink successfully reconnected to Discord Gateway.")
     
     await sync_bot_guilds(bot)
     await sync_guild_keys(bot)

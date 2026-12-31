@@ -7,6 +7,7 @@ from utils.exceptions import (
     WebhookDeleteError,
     WebhookSendError,
     IntroductionPermissionError,
+    PromotePermissionError
 )
 
 
@@ -59,6 +60,36 @@ def get_error_message(error: Exception) -> str:
 
         return (
             f"{get_emoji('warning')} **Introduction Setup Failed**\n\n"
+            + "\n".join(permissions)
+            + "\n\nPlease grant the missing permissions and try again."
+        )
+        
+    if isinstance(error, PromotePermissionError):
+        permissions = []
+
+        for category, items in error.permissions.items():
+            permissions.append(f"**{category}:**")
+
+            for name, has_permission in items.items():
+                emoji = (
+                    get_emoji("Check")
+                    if has_permission
+                    else get_emoji("Cross")
+                )
+                permissions.append(f"{emoji} {name}")
+
+                if (
+                    category == "Channel Permissions"
+                    and name == "View Channel"
+                    and not has_permission
+                ):
+                    permissions.append(
+                        f"-# Add {error.bot_role.mention} to {error.channel.mention}'s "
+                        "permissions and enable `View Channel`.\n"
+                    )
+
+        return (
+            f"{get_emoji('warning')} **Promote Setup Failed**\n\n"
             + "\n".join(permissions)
             + "\n\nPlease grant the missing permissions and try again."
         )

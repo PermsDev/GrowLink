@@ -37,3 +37,17 @@ class IntroductionPermissionError(Exception):
         self.channel = channel
 
         super().__init__("Introduction permissions are incomplete.")
+        
+
+class PromotePermissionError(Exception):
+    def __init__(
+        self,
+        permissions: dict,
+        bot_role: discord.Role,
+        channel: discord.TextChannel,
+    ):
+        self.permissions = permissions
+        self.bot_role = bot_role
+        self.channel = channel
+
+        super().__init__("Promote permissions are incomplete.")
