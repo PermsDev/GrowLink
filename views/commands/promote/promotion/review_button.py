@@ -124,13 +124,20 @@ class SubmitPromotionButton(discord.ui.Button):
                 promotion_view.promote_type == "buying"
                 and promotion_view.selected_duration is None
             ),
-            custom_id="growlink:promote:submit",
+            # custom_id="growlink:promote:submit",
+            custom_id=f"growlink:promote:{promotion_view.view_key}:submit",
         )
 
         self.promotion_view = promotion_view
 
     async def callback(self, interaction: discord.Interaction):
         view = self.promotion_view
+        print(
+            f"[SUBMIT CLICKED] "
+            f"button={id(self)} "
+            f"view={id(self.promotion_view)} "
+            f"description={self.promotion_view.description}"
+        )
 
         if interaction.guild is None:
             await interaction.response.send_message(
@@ -527,6 +534,7 @@ class SubmitPromotionButton(discord.ui.Button):
             # =========================
             # SUBMISSION RESULT
             # =========================
+            view.stop()
             await interaction.edit_original_response(
                 view=PromotionResultView(success=sent_count > 0)
             )
@@ -538,6 +546,7 @@ class SubmitPromotionButton(discord.ui.Button):
 
             if submission_started:
                 try:
+                    view.stop()
                     await interaction.edit_original_response(
                         view=PromotionResultView(success=sent_count > 0)
                     )
@@ -578,7 +587,7 @@ class EditPromotionButton(discord.ui.Button):
             label="Edit",
             emoji="✏️",
             style=discord.ButtonStyle.secondary,
-            custom_id="growlink:promote:edit",
+            custom_id=f"growlink:promote:{promotion_view.view_key}:edit",
         )
 
         self.promotion_view = promotion_view
@@ -586,6 +595,13 @@ class EditPromotionButton(discord.ui.Button):
     async def callback(self, interaction: discord.Interaction):
         from views.commands.promote.category_modal import PromoteCategoryModal
 
+        print(
+            f"[EDIT CLICKED] "
+            f"button={id(self)} "
+            f"view={id(self.promotion_view)} "
+            f"description={self.promotion_view.description}"
+        )
+        
         await interaction.response.send_modal(
             PromoteCategoryModal(
                 promote_type=self.promotion_view.promote_type,

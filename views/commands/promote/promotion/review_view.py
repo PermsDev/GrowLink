@@ -1,3 +1,5 @@
+import uuid
+
 import discord
 
 from config.constants import FEATURE_PROMOTION
@@ -25,6 +27,7 @@ class PromotionReviewView(discord.ui.LayoutView):
         submitter: discord.abc.User,
         target_guild_count: int = 0,
     ):
+        print("[INIT] Initializing PromotionReviewView...")
         super().__init__(timeout=900)
 
         self.promote_type = promote_type
@@ -34,8 +37,14 @@ class PromotionReviewView(discord.ui.LayoutView):
         self.target_guild_count = target_guild_count
         self.review_message = None
         self.selected_duration = None
+        self.view_key = uuid.uuid4().hex[:12]
 
         self.build_view()
+        print(
+            f"[REVIEW CREATED] "
+            f"view={id(self)} "
+            f"description={self.description}"
+        )
 
     @classmethod
     async def create(
@@ -45,6 +54,7 @@ class PromotionReviewView(discord.ui.LayoutView):
         description: str,
         submitter: discord.abc.User,
     ):
+        print("[CREATE] Creating new promotion review...")
         guild_ids = await get_active_feature_guild_ids(
             FEATURE_PROMOTION
         )
