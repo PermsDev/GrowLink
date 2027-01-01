@@ -2,6 +2,13 @@
 import logging
 import discord
 
+from database.growlink.cooldown_manager import (
+    get_cooldown,
+    set_cooldown,
+    acquire_cooldown_lock,
+    release_cooldown_lock,
+)
+
 from config.constants import FEATURE_PROMOTION, PROMOTE_CHANNEL_KEY
 from database.growlink.emoji_manager import get_emoji
 from database.growlink.feature_manager import (
@@ -106,7 +113,6 @@ class EmojiListButton(discord.ui.Button):
             ephemeral=True,
         )
 
-
 class SubmitPromotionButton(discord.ui.Button):
 
     def __init__(self, promotion_view: discord.ui.LayoutView):
@@ -154,18 +160,83 @@ class SubmitPromotionButton(discord.ui.Button):
             )
             return
 
-        self.disabled = True
-        await interaction.response.edit_message(view=view)
+        if getattr(view, "is_processing", False):
+            await interaction.response.send_message(
+                "⚠️ This promotion is already being processed.",
+                ephemeral=True,
+            )
+            return
 
+        view.is_processing = True
+
+        user_id = interaction.user.id
+        cooldown_key = "promote"
+        cooldown_duration = 21600
+
+        lock_conn = None
+        submission_started = False
         sent_count = 0
 
         try:
+            await interaction.response.defer()
+
+            # =========================
+            # ACQUIRE COOLDOWN LOCK
+            # =========================
+            lock_conn = await acquire_cooldown_lock(
+                user_id=user_id,
+                cooldown_key=cooldown_key,
+                timeout=10,
+            )
+
+            if lock_conn is None:
+                await interaction.followup.send(
+                    "⚠️ Your promotion is currently being processed. "
+                    "Please try again shortly.",
+                    ephemeral=True,
+                )
+                return
+
+            # =========================
+            # CHECK COOLDOWN
+            # =========================
+            remaining = await get_cooldown(
+                user_id=user_id,
+                cooldown_key=cooldown_key,
+            )
+
+            if remaining is not None:
+                hours, remainder = divmod(remaining, 3600)
+                minutes, seconds = divmod(remainder, 60)
+
+                if hours:
+                    remaining_text = f"{hours}h {minutes}m"
+                elif minutes:
+                    remaining_text = f"{minutes}m {seconds}s"
+                else:
+                    remaining_text = f"{seconds}s"
+
+                await interaction.followup.send(
+                    "⏳ You must wait **"
+                    f"{remaining_text}** before publishing another promotion.",
+                    ephemeral=True,
+                )
+                return
+
+            # =========================
+            # START SUBMISSION
+            # =========================
+            self.disabled = True
+            await interaction.edit_original_response(view=view)
+
+            submission_started = True
+
             from views.commands.promote.promotion.webhook.webhook_view import (
                 PromotionWebhookView,
             )
 
             await get_game_value(
-                user_id=interaction.user.id,
+                user_id=user_id,
                 game_key="growtopia",
             )
 
@@ -180,9 +251,13 @@ class SubmitPromotionButton(discord.ui.Button):
             target_guild_count = len(guild_ids)
             promotion_date = discord.utils.utcnow()
 
+            # =========================
+            # SEND TO ACTIVE GUILDS
+            # =========================
             for guild_id in guild_ids:
                 channel = None
                 channel_id = None
+                guild = bot.get_guild(guild_id)
 
                 try:
                     channel_id = await get_channel_id(
@@ -209,7 +284,6 @@ class SubmitPromotionButton(discord.ui.Button):
                         continue
 
                     channel_id = int(channel_id)
-                    guild = bot.get_guild(guild_id)
 
                     if guild is None:
                         logger.warning(
@@ -288,6 +362,9 @@ class SubmitPromotionButton(discord.ui.Button):
                         )
                         continue
 
+                    # =========================
+                    # ENSURE WEBHOOK
+                    # =========================
                     webhook = await ensure_channel_webhook(
                         bot=bot,
                         channel=channel,
@@ -303,6 +380,9 @@ class SubmitPromotionButton(discord.ui.Button):
                         promotion_date=promotion_date,
                     )
 
+                    # =========================
+                    # SEND PROMOTION
+                    # =========================
                     try:
                         webhook_message = await send_promotion(
                             webhook=webhook,
@@ -351,6 +431,9 @@ class SubmitPromotionButton(discord.ui.Button):
 
                     sent_count += 1
 
+                # =========================
+                # WEBHOOK ERRORS
+                # =========================
                 except WebhookLimitReached:
                     logger.failed(
                         "Webhook limit reached in guild %s, channel %s.",
@@ -373,7 +456,7 @@ class SubmitPromotionButton(discord.ui.Button):
                 except WebhookPermissionError as error:
                     logger.failed(
                         "Webhook permission failure in guild %s (%s).",
-                        guild.name,
+                        guild.name if guild else guild_id,
                         guild_id,
                     )
 
@@ -381,9 +464,7 @@ class SubmitPromotionButton(discord.ui.Button):
                         guild_id=guild_id,
                         channel=channel,
                         title="Webhook Permission Error",
-                        description=(
-                            f"{error}"
-                        ),
+                        description=str(error),
                     )
                     continue
 
@@ -424,12 +505,70 @@ class SubmitPromotionButton(discord.ui.Button):
                     )
                     continue
 
-        except Exception:
-            logger.exception("Failed to process promotion submission.")
+            # =========================
+            # SET COOLDOWN
+            # =========================
+            if sent_count > 0:
+                try:
+                    await set_cooldown(
+                        user_id=user_id,
+                        cooldown_key=cooldown_key,
+                        duration=cooldown_duration,
+                    )
 
-        await interaction.edit_original_response(
-            view=PromotionResultView(success=sent_count > 0)
-        )
+                except Exception:
+                    logger.exception(
+                        "Failed to set promotion cooldown for user %s "
+                        "after %s successful deliveries.",
+                        user_id,
+                        sent_count,
+                    )
+
+            # =========================
+            # SUBMISSION RESULT
+            # =========================
+            await interaction.edit_original_response(
+                view=PromotionResultView(success=sent_count > 0)
+            )
+
+        except Exception:
+            logger.exception(
+                "Failed to process promotion submission."
+            )
+
+            if submission_started:
+                try:
+                    await interaction.edit_original_response(
+                        view=PromotionResultView(success=sent_count > 0)
+                    )
+
+                except discord.HTTPException:
+                    logger.exception(
+                        "Failed to update promotion result for user %s.",
+                        user_id,
+                    )
+
+        finally:
+            # =========================
+            # RELEASE COOLDOWN LOCK
+            # =========================
+            if lock_conn is not None:
+                try:
+                    await release_cooldown_lock(
+                        conn=lock_conn,
+                        user_id=user_id,
+                        cooldown_key=cooldown_key,
+                    )
+
+                except Exception:
+                    logger.exception(
+                        "Failed to release promotion cooldown lock "
+                        "for user %s.",
+                        user_id,
+                    )
+
+            if not submission_started:
+                view.is_processing = False
 
 
 class EditPromotionButton(discord.ui.Button):

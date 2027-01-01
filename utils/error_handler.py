@@ -40,8 +40,11 @@ def get_error_message(error: Exception) -> str:
         
     if isinstance(error, IntroductionPermissionError):
         permissions = []
+            
+        for index, (category, items) in enumerate(error.permissions.items()):
+            if index > 0:
+                permissions.append("")
 
-        for category, items in error.permissions.items():
             permissions.append(f"**{category}:**")
 
             for name, has_permission in items.items():
@@ -66,8 +69,11 @@ def get_error_message(error: Exception) -> str:
         
     if isinstance(error, PromotePermissionError):
         permissions = []
+            
+        for index, (category, items) in enumerate(error.permissions.items()):
+            if index > 0:
+                permissions.append("")
 
-        for category, items in error.permissions.items():
             permissions.append(f"**{category}:**")
 
             for name, has_permission in items.items():

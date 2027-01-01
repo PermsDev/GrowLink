@@ -5,6 +5,7 @@ import time
 
 from config.constants import FEATURE_PROMOTION
 from database.growlink.feature_manager import get_active_feature_guild_ids
+from database.growlink.cooldown_manager import get_cooldown
 from views.commands.promote.utils import get_promotion_emoji
 from views.commands.promote.category_modal import PromoteCategoryModal
 
@@ -65,6 +66,22 @@ class PromoteSelect(discord.ui.Select):
                 await interaction.response.send_message(
                     f"{get_promotion_emoji('warning')} The Promote feature has been disabled for this server. "
                     "Please contact an administrator to re-enable it.",
+                    ephemeral=True,
+                )
+                return
+
+            remaining = await get_cooldown(
+                user_id=interaction.user.id,
+                cooldown_key="promote",
+            )
+
+            if remaining is not None:
+                hours, remainder = divmod(remaining, 3600)
+                minutes, seconds = divmod(remainder, 60)
+
+                await interaction.response.send_message(
+                    f"{get_promotion_emoji('warning')} You are currently on cooldown. "
+                    f"Please try again in **{hours}h {minutes}m {seconds}s**.",
                     ephemeral=True,
                 )
                 return

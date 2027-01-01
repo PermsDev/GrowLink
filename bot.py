@@ -13,6 +13,7 @@ from config.settings import DISCORD_TOKEN
 from database.database import init_databases, close_databases
 
 # Cores imports
+from core.tasks.cooldown_cleanup import start_cooldown_cleanup
 from core.cache_initializer import initialize_caches
 from core.loader import load_cogs
 from core.presence import set_bot_presence
@@ -98,6 +99,7 @@ class GrowLink(commands.Bot):
         super().__init__(*args, **kwargs)
         
         self.delete_task = None
+        self.cooldown_cleanup_task = None
         self._databases_initialized = False
         self.api = InternalAPIServer(self)
 
@@ -119,6 +121,10 @@ class GrowLink(commands.Bot):
             await restore_phishing_review_views(self)
             self.add_view(PhishingDatabaseReviewView())
             self.add_view(EmojiReviewView(self))
+            
+            self.cooldown_cleanup_task = asyncio.create_task(
+                start_cooldown_cleanup(self)
+            )
 
             await self.api.start()
 
