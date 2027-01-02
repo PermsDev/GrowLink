@@ -1,6 +1,8 @@
 import discord
 from discord.ext import commands
 
+import logging
+
 from database.growlink.emoji_manager import (
     set_emoji,
     reload_emojis,
@@ -15,6 +17,7 @@ from views.components.emoji.review.review_utils import (
     disable_review_buttons,
 )
 
+logger = logging.getLogger(__name__)
 
 class ApproveEmojiButton(discord.ui.Button):
 
@@ -124,7 +127,14 @@ class ApproveEmojiButton(discord.ui.Button):
                 ephemeral=True,
             )
 
-        except discord.HTTPException:
+        except discord.HTTPException as error:
+            logger.error(
+                f"[Emoji Approval] HTTP Error: "
+                f"Status={error.status} | "
+                f"Code={error.code} | "
+                f"Message={error.text}"
+            )
+            
             await interaction.followup.send(
                 "Failed to create application emoji.",
                 ephemeral=True,
